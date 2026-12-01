@@ -1,6 +1,6 @@
 // Service worker do TST na Mão: guarda o app no aparelho para abrir sem internet.
 // Os dados já ficam no navegador (localStorage); aqui só guardamos os arquivos do app.
-const CACHE = 'sistema-tst-app-v1'
+const CACHE = 'sistema-tst-app-v2'
 const BASE = new URL('./', self.location).href
 
 async function guardarApp() {
@@ -63,5 +63,32 @@ self.addEventListener('fetch', (e) => {
           return resp
         }),
     ),
+  )
+})
+
+// Lembretes semanais (notificação enviada pelo servidor)
+self.addEventListener('push', (e) => {
+  let d = {}
+  try { d = e.data ? e.data.json() : {} } catch { d = { corpo: e.data && e.data.text() } }
+  e.waitUntil(
+    self.registration.showNotification(d.titulo || 'TST na Mão', {
+      body: d.corpo || 'Veja o que vence nesta semana.',
+      icon: BASE + 'icon-192.png',
+      badge: BASE + 'icon-192.png',
+      data: { url: new URL(d.url || './#/app/agenda', BASE).href },
+      tag: 'lembrete-semanal',
+    }),
+  )
+})
+
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close()
+  const url = (e.notification.data && e.notification.data.url) || BASE
+  e.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((janelas) => {
+      const aberta = janelas.find((j) => j.url.startsWith(BASE))
+      if (aberta) { aberta.navigate(url); return aberta.focus() }
+      return self.clients.openWindow(url)
+    }),
   )
 })

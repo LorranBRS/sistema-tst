@@ -1,6 +1,7 @@
 // Configuração dos módulos de cadastro que usam a página genérica (CrudPage).
 import { ClipboardSignature, ExternalLink, FileSearch, FileText, Lightbulb } from 'lucide-react'
 import { BotaoImportarColaboradores } from '../components/ImportarColaboradores'
+import { BotaoLinkCliente } from '../components/LinkCliente'
 import { CrudPage, type CrudConfig, type Reg } from '../components/CrudPage'
 import { BadgeStatus, Link, Validade, toast } from '../components/ui'
 import { CAEPI_URL, CURSOS, GRAVIDADES, MOTIVOS_ENTREGA, TEMAS_DDS, TIPOS_ASO, TIPOS_OCORRENCIA } from '../lib/catalogos'
@@ -65,9 +66,12 @@ export const cfgEmpresas: CrudConfig = {
     { rotulo: 'Contato', texto: (r) => r.responsavel, render: (r) => <div>{r.responsavel || '—'}<span className="sub">{r.telefone}</span></div>, esconderMobile: true },
   ],
   acoesExtras: (r) => (
-    <button className="btn btn-sm" onClick={() => db.configurar({ empresaAtiva: r.id })} title="Filtrar o sistema por esta empresa">
-      Selecionar
-    </button>
+    <>
+      <button className="btn btn-sm" onClick={() => db.configurar({ empresaAtiva: r.id })} title="Filtrar o sistema por esta empresa">
+        Selecionar
+      </button>
+      <BotaoLinkCliente empresaId={r.id} nome={r.nome} />
+    </>
   ),
 }
 

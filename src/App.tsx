@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import {
   AlertTriangle, Building2, Calculator, ClipboardCheck, FileWarning, GraduationCap, HardHat, LayoutDashboard, ListTodo, Menu,
-  MessagesSquare, Moon, FlaskConical, BadgeCheck, Gauge, UserMinus, Megaphone, BarChart3, Wrench, Siren, Timer, Map as MapIcon, FileSignature, CalendarDays, FireExtinguisher, ShieldAlert, UsersRound, Download, WifiOff, Palette, Check, FileBarChart, FileCheck2, Grid3x3, PackageCheck, Sun, Settings, ShieldCheck, Stethoscope, BookOpen, Users,
+  MessagesSquare, Moon, FlaskConical, BadgeCheck, UserCog, Gauge, UserMinus, Megaphone, BarChart3, Wrench, Siren, Timer, Map as MapIcon, FileSignature, CalendarDays, FireExtinguisher, ShieldAlert, UsersRound, Download, WifiOff, Palette, Check, FileBarChart, FileCheck2, Grid3x3, PackageCheck, Sun, Settings, ShieldCheck, Stethoscope, BookOpen, Users,
 } from 'lucide-react'
 import { Link, ToastHost, navegar, useRota } from './components/ui'
 import { Pagina, PaginaDds, cfgAcoes, cfgAsos, cfgColaboradores, cfgEmpresas, cfgEntregas, cfgEpis, cfgOcorrencias, cfgTreinamentos } from './pages/cadastros'
@@ -35,6 +35,10 @@ import Nrs from './pages/Nrs'
 import Configuracoes from './pages/Configuracoes'
 import Landing from './pages/Landing'
 import Acesso from './pages/Acesso'
+import Recuperar from './pages/Recuperar'
+import Convite from './pages/Convite'
+import Portal from './pages/Portal'
+import ContaEquipe, { ModalCodigoRecuperacao } from './pages/ContaEquipe'
 
 // Com a nuvem configurada, o sistema exige conta: quem não entrou vê a apresentação, o login e o cadastro.
 // Sem as chaves do Supabase (ex.: desenvolvimento), abre direto no painel com os dados do aparelho.
@@ -129,6 +133,7 @@ const MENU: { grupo: string; itens: ItemMenu[] }[] = [
     itens: [
       { rota: '/app/calculadoras', nome: 'Calculadoras', icone: <Calculator size={18} />, pagina: () => <Calculadoras /> },
       { rota: '/app/nrs', nome: 'NRs', icone: <BookOpen size={18} />, pagina: () => <Nrs /> },
+      ...(nuvemConfigurada ? [{ rota: '/app/conta', nome: 'Conta e equipe', icone: <UserCog size={18} />, pagina: () => <ContaEquipe /> }] : []),
       { rota: '/app/configuracoes', nome: 'Configurações', icone: <Settings size={18} />, pagina: () => <Configuracoes /> },
     ],
   },
@@ -193,7 +198,16 @@ export default function App() {
 
   const nuvem = useNuvem()
   const logado = !nuvemConfigurada || Boolean(nuvem.sessao)
-  const publica = rota === '/entrar' || rota === '/criar-conta' || !rota.startsWith('/app')
+  const portal = rota.startsWith('/portal/') ? rota.slice(8) : ''
+  const convite = rota.startsWith('/convite/') ? rota.slice(9).toUpperCase() : ''
+  // convite sem login: guarda o código e leva para criar a conta
+  useEffect(() => {
+    if (convite && nuvem.pronto && !nuvem.sessao) {
+      try { sessionStorage.setItem('tst:convite', convite) } catch { /* sem storage */ }
+      navegar('/criar-conta')
+    }
+  }, [convite, nuvem.pronto, nuvem.sessao])
+  const publica = !portal && !(convite && logado) && (rota === '/entrar' || rota === '/criar-conta' || rota === '/recuperar' || !rota.startsWith('/app'))
 
   // Logado em tela pública vai para o painel; sem conta numa tela do sistema volta à apresentação
   useEffect(() => {
@@ -204,10 +218,12 @@ export default function App() {
 
   const { ativo, conteudo } = logado && !publica ? resolverPagina(rota) : { ativo: '', conteudo: null }
   const atual = MENU.flatMap((g) => g.itens).find((i) => i.rota === ativo)
-  useTitulo(!logado ? (rota === '/entrar' ? 'Entrar' : rota === '/criar-conta' ? 'Criar conta' : undefined) : atual?.nome)
+  useTitulo(portal ? 'Portal do cliente' : !logado ? (rota === '/entrar' ? 'Entrar' : rota === '/criar-conta' ? 'Criar conta' : rota === '/recuperar' ? 'Esqueci a senha' : undefined) : atual?.nome)
 
+  if (portal) return <Portal token={portal} />
   if (!nuvem.pronto || (logado && publica) || (!logado && !publica)) return <div className="carregando-app">Carregando...</div>
-  if (!logado) return rota === '/entrar' ? <Acesso modo="entrar" /> : rota === '/criar-conta' ? <Acesso modo="criar" /> : <Landing />
+  if (convite && logado) return <><Convite codigo={convite} /><ModalCodigoRecuperacao /></>
+  if (!logado) return rota === '/entrar' ? <Acesso modo="entrar" /> : rota === '/criar-conta' ? <Acesso modo="criar" /> : rota === '/recuperar' ? <Recuperar /> : <Landing />
 
   return (
     <div className={'shell' + (menuAberto ? ' menu-aberto' : '')} onClick={(e) => menuAberto && e.target === e.currentTarget && setMenuAberto(false)}>
@@ -235,7 +251,7 @@ export default function App() {
             })}
           </nav>
         ))}
-        <div className="sidebar-foot">{nuvemConfigurada ? 'Dados salvos na sua conta' : 'Dados salvos neste navegador'} · v1.9</div>
+        <div className="sidebar-foot">{nuvemConfigurada ? 'Dados salvos na sua conta' : 'Dados salvos neste navegador'} · v2.0</div>
       </aside>
       {menuAberto && <div onClick={() => setMenuAberto(false)} style={{ position: 'fixed', inset: 0, zIndex: 55 }} />}
       <div className="main">
@@ -278,6 +294,7 @@ export default function App() {
       </div>
       <ToastHost />
       <NovaSenha />
+      <ModalCodigoRecuperacao />
     </div>
   )
 }

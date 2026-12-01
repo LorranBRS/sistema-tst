@@ -44,6 +44,10 @@ SaaS web para o dia a dia do **Técnico de Segurança do Trabalho**: EPIs, trein
 | **Absenteísmo** | Atestados com taxa de absenteísmo por mês, motivo, setor e pessoa; alertas de encaminhamento ao INSS e de ASO de retorno |
 | **SIPAT** | Programação sugerida por dia, palestrantes e locais, lista de presença assinada na tela e relatório final |
 | **Apresentação e conta** | Página inicial com o que é o TST na Mão; cadastro e login com e-mail **ou** celular e senha (sem Google ou outros provedores). Os dados e as fotos ficam no Supabase e aparecem em qualquer aparelho; ao sair, são apagados do aparelho |
+| **Conta e equipe** | Código de recuperação de senha (sem e-mail nem SMS), troca de senha, equipe com convite por link (vários técnicos nos mesmos dados, cada um com seu login e seu perfil; edições simultâneas são mescladas) |
+| **Lembretes** | Notificação no celular toda segunda às 8h com o que vence na semana (Web Push enviado pelo Supabase com pg_cron) |
+| **Link do cliente** | Em Empresas: link só de leitura (portal) para o cliente ver pendências de treinamentos e ASOs, plano de ação, extintores, equipamentos e inspeções |
+| **Proteção do cadastro** | Campo-armadilha contra robôs, tempo mínimo de preenchimento e limite de cadastros e de recuperações por IP |
 | **Busca global** | Botão Buscar (ou Ctrl+K) que procura em todos os cadastros e abre o registro |
 | **Relatório mensal** | Indicadores, TF/TG do mês e do ano, ocorrências, inspeções, treinamentos, DDS, plano de ação e pendências |
 | **Configurações** | Perfil do técnico, seu logo, cor do sistema, antecedência dos alertas, tema claro/escuro, backup/importação |
@@ -54,9 +58,9 @@ SaaS web para o dia a dia do **Técnico de Segurança do Trabalho**: EPIs, trein
 
 Todas as listas têm busca, filtros e **exportação CSV** (abre direto no Excel). Botões no topo trocam o tema (claro/escuro) e a cor do sistema; os documentos impressos levam o logo da empresa e o do técnico.
 
-## Tela de apresentação
+## Apresentação, conta e nuvem
 
-A página de apresentação com recursos e planos (`src/pages/Landing.tsx`) está **desativada**: o endereço abre direto no painel. Para reativar, mude `MOSTRAR_APRESENTACAO` para `true` em [`src/App.tsx`](src/App.tsx).
+Quem não está logado vê a apresentação (`src/pages/Landing.tsx`), o login e o cadastro. A nuvem é o Supabase (projeto `tst-na-mao`): migrações em `supabase/migrations/` e funções em `supabase/functions/` (`cadastrar`, `recuperar`, `portal`, `lembretes`). Sem as variáveis `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` o app abre direto no painel, com os dados só no navegador.
 
 ## Tecnologia
 

@@ -1,5 +1,5 @@
 // Entrar e criar conta: e-mail OU celular + senha (sem Google nem outros provedores).
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { ArrowLeft, Eye, EyeOff } from 'lucide-react'
 import { Campo, Link, navegar } from '../components/ui'
 import { criarConta, entrar, identificar } from '../lib/nuvem'
@@ -13,6 +13,9 @@ export default function Acesso({ modo }: { modo: 'entrar' | 'criar' }) {
   const [ver, setVer] = useState(false)
   const [erro, setErro] = useState('')
   const [enviando, setEnviando] = useState(false)
+  const [site, setSite] = useState('') // campo escondido: só robôs preenchem
+  const abertoEm = useRef(Date.now())
+  const convite = (() => { try { return sessionStorage.getItem('tst:convite') } catch { return null } })()
 
   const tipo = identificar(login)?.telefone ? 'celular' : login.includes('@') ? 'e-mail' : ''
 
@@ -27,9 +30,9 @@ export default function Acesso({ modo }: { modo: 'entrar' | 'criar' }) {
     }
     setEnviando(true)
     try {
-      if (criando) await criarConta(login, senha, nome.trim())
+      if (criando) await criarConta(login, senha, nome.trim(), { site, tempo: Date.now() - abertoEm.current })
       else await entrar(login, senha)
-      navegar('/app')
+      navegar(convite ? '/convite/' + convite : '/app')
     } catch (err) {
       setErro((err as Error).message)
     } finally {
@@ -49,7 +52,9 @@ export default function Acesso({ modo }: { modo: 'entrar' | 'criar' }) {
           <Link to="/entrar" className={'aba' + (!criando ? ' ativa' : '')}>Entrar</Link>
           <Link to="/criar-conta" className={'aba' + (criando ? ' ativa' : '')}>Criar conta</Link>
         </div>
+        {convite && <p className="acesso-aviso">Você recebeu um convite para entrar numa equipe. {criando ? 'Crie sua conta' : 'Entre'} para aceitar.</p>}
         <form onSubmit={enviar} className="acesso-form" noValidate>
+          <input className="campo-armadilha" tabIndex={-1} autoComplete="off" aria-hidden="true" name="site" value={site} onChange={(e) => setSite(e.target.value)} />
           {criando && (
             <Campo label="Seu nome">
               <input className="input" autoComplete="name" value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Como aparece nos documentos" />
@@ -75,7 +80,7 @@ export default function Acesso({ modo }: { modo: 'entrar' | 'criar' }) {
           </button>
         </form>
         <p className="nota acesso-rodape">
-          {criando ? <>Já tem conta? <Link to="/entrar">Entrar</Link></> : <>Ainda não tem conta? <Link to="/criar-conta">Criar conta</Link></>}
+          {criando ? <>Já tem conta? <Link to="/entrar">Entrar</Link></> : <>Ainda não tem conta? <Link to="/criar-conta">Criar conta</Link> · <Link to="/recuperar">Esqueci a senha</Link></>}
         </p>
       </div>
     </div>

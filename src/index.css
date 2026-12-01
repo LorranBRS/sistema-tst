@@ -566,3 +566,32 @@ a.stat:hover { text-decoration: none; border-color: var(--primary); }
 .acesso-botao { width: 100%; justify-content: center; padding: 12px; font-size: 15px; }
 .acesso-rodape { text-align: center; margin-bottom: 0; }
 .carregando-app { min-height: 100vh; display: grid; place-items: center; color: var(--muted); background: var(--bg); }
+
+/* ---------- Conta, equipe, convite, portal ---------- */
+.campo-armadilha { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.acesso-aviso { margin: 0 0 14px; padding: 10px 12px; border-radius: 10px; background: var(--info-soft); color: var(--info); font-size: 14px; }
+.acesso-titulo { font-size: 20px; display: flex; align-items: center; gap: 8px; margin: 0 0 8px; }
+.codigo-input { font-family: ui-monospace, monospace; letter-spacing: .08em; }
+.titulo-cartao { font-size: 15px; margin: 0 0 8px; display: flex; align-items: center; gap: 8px; }
+.linha-form { display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; }
+.linha-form > :first-child { flex: 1; min-width: 180px; }
+.linha-form .btn { margin-bottom: 1px; }
+.lista-membros { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 8px; }
+.lista-membros li { display: flex; align-items: center; gap: 10px; justify-content: space-between; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; }
+.lista-membros .badge { margin-left: 4px; vertical-align: 1px; }
+.convite { border-top: 1px solid var(--border); padding-top: 12px; display: grid; gap: 10px; }
+.convite-codigo { display: flex; align-items: center; gap: 12px; }
+.convite-codigo span { color: var(--muted); font-size: 13px; }
+.convite-codigo b { font: 700 22px/1 ui-monospace, monospace; letter-spacing: .12em; }
+.codigo-modal { width: min(420px, 100%); padding: 22px; display: grid; gap: 12px; }
+.codigo-grande { font: 700 26px/1.2 ui-monospace, monospace; letter-spacing: .08em; text-align: center; padding: 16px; border: 2px dashed var(--primary); border-radius: 12px; background: var(--primary-soft); color: var(--text); word-break: break-all; }
+.conferido { display: flex; gap: 8px; align-items: center; font-size: 14px; }
+.link-caixa .input { font-size: 13px; }
+.portal { max-width: 1100px; margin: 0 auto; padding: 24px 16px 40px; display: grid; gap: 16px; background: var(--bg); min-height: 100vh; }
+.portal-topo { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.portal-topo h1 { font-size: clamp(22px, 3vw, 30px); margin: 2px 0; }
+.portal-logo { width: 64px; height: 64px; object-fit: contain; border-radius: 10px; background: #fff; border: 1px solid var(--border); }
+.portal .card-head h3 { display: flex; align-items: center; gap: 8px; }
+.portal-vazio { display: flex; gap: 8px; align-items: center; color: var(--muted); padding: 16px; margin: 0; }
+.portal-vazio svg { color: var(--ok); }
+@media print { .portal { padding: 0; } }
