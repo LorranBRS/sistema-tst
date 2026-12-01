@@ -7,6 +7,7 @@ import { TEMAS_SIPAT } from '../lib/catalogos'
 import { daEmpresaAtiva, db, nomes, useDB } from '../lib/store'
 import type { AtividadeSipat, Sipat } from '../lib/types'
 import { addDias, diasAte, fmtData, hoje } from '../lib/utils'
+import { BotaoPdf } from '../components/BotaoPdf'
 
 const DIAS_SEMANA = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado']
 const diaSemana = (iso: string) => DIAS_SEMANA[new Date(iso + 'T12:00:00').getDay()]
@@ -128,6 +129,7 @@ export function DetalheSipat({ id }: { id: string }) {
           <button className="btn" onClick={() => imprimirDoc('programacao')}><Printer size={16} /> Programação</button>
           <button className="btn" onClick={() => imprimirDoc('presenca')}><Printer size={16} /> Lista de presença</button>
           <button className="btn" onClick={() => imprimirDoc('relatorio')}><Printer size={16} /> Relatório</button>
+          <BotaoPdf />
           {s.status === 'Planejada' ? (
             <button className="btn btn-primary" onClick={() => { set({ status: 'Realizada' }); toast('SIPAT marcada como realizada') }}><CheckCheck size={16} /> Marcar como realizada</button>
           ) : (

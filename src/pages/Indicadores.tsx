@@ -9,6 +9,7 @@ import type { DB } from '../lib/types'
 import { MESES_CURTOS, diasAte, fmtNum, hoje } from '../lib/utils'
 import { resumo } from './Inspecoes'
 import { pendenciasMatriz } from './Matriz'
+import { BotaoPdf } from '../components/BotaoPdf'
 
 const ehAcidente = (t: string) => TIPOS_ACIDENTE.includes(t)
 
@@ -73,6 +74,7 @@ export default function Indicadores() {
     <>
       <PageHead titulo="Indicadores" sub="Desempenho de segurança no ano: ocorrências, taxas de frequência e gravidade, inspeções, ações e treinamentos.">
         <button className="btn" onClick={() => window.print()}><Printer size={16} /> Imprimir</button>
+          <BotaoPdf alvo=".content" />
       </PageHead>
       <div className="card card-pad nao-imprimir" style={{ marginBottom: 16, display: 'flex', gap: 14, flexWrap: 'wrap', alignItems: 'flex-end' }}>
         <div style={{ width: 140 }}>

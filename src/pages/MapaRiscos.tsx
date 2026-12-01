@@ -9,6 +9,7 @@ import { daEmpresaAtiva, db, useDB } from '../lib/store'
 import type { Risco } from '../lib/types'
 import { fmtData, hoje } from '../lib/utils'
 import { nivelDe } from './Riscos'
+import { BotaoPdf } from '../components/BotaoPdf'
 
 /** Grau do mapa: pequeno (baixo), médio (moderado), grande (alto/crítico) — em % da largura da planta. */
 function grau(r: Risco) {
@@ -84,6 +85,7 @@ function Mapa({ empresaId, setor, pares, onSetor }: { empresaId: string; setor: 
           {mapa?.planta && <button className="btn btn-danger" onClick={() => confirm('Remover a planta deste setor?') && salvarMapa({ planta: '' })}><Trash2 size={16} /></button>}
           <button className="btn" title="Voltar os círculos para a posição inicial" onClick={() => confirm('Reorganizar todos os círculos?') && salvarMapa({ posicoes: {} })}><RotateCcw size={16} /></button>
           <button className="btn btn-primary" onClick={() => window.print()}><Printer size={16} /> Imprimir</button>
+          <BotaoPdf />
           <input ref={arquivo} type="file" accept="image/*" hidden onChange={async (e) => {
             const f = e.target.files?.[0]
             e.target.value = ''

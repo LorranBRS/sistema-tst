@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { Link, PageHead, Vazio, CabecalhoDoc, toast } from '../components/ui'
 import { db, useDB } from '../lib/store'
 import { fmtData } from '../lib/utils'
+import { BotaoPdf } from '../components/BotaoPdf'
 
 export default function FichaEpi({ id }: { id: string }) {
   const d = useDB()
@@ -26,6 +27,7 @@ export default function FichaEpi({ id }: { id: string }) {
         <button className="btn btn-primary" onClick={() => window.print()}>
           <Printer size={16} /> Imprimir / PDF
         </button>
+          <BotaoPdf />
       </PageHead>
 
       <div className="doc">

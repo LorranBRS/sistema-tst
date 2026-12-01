@@ -7,6 +7,7 @@ import { FUNCOES_CIPA } from '../lib/catalogos'
 import { daEmpresaAtiva, db, nomes, useDB } from '../lib/store'
 import type { Cipa as TCipa, MembroCipa, ReuniaoCipa } from '../lib/types'
 import { addMeses, diasAte, fmtData, hoje } from '../lib/utils'
+import { BotaoPdf } from '../components/BotaoPdf'
 
 export default function Cipa() {
   const d = useDB()
@@ -215,6 +216,7 @@ export function ReuniaoCipaPagina({ id }: { id: string }) {
           </select>
           <button className="btn btn-danger" onClick={() => { if (confirm('Excluir esta reunião?')) { db.remover('reunioes', r.id); navegar('/app/cipa') } }}><Trash2 size={16} /></button>
           <button className="btn btn-primary" onClick={() => window.print()}><Printer size={16} /> Imprimir ata</button>
+          <BotaoPdf />
         </PageHead>
         <div className="card card-pad" style={{ marginBottom: 16 }}>
           <div className="form-grid">

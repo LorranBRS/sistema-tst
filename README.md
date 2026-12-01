@@ -48,6 +48,9 @@ SaaS web para o dia a dia do **Técnico de Segurança do Trabalho**: EPIs, trein
 | **Lembretes** | Notificação no celular toda segunda às 8h com o que vence na semana (Web Push enviado pelo Supabase com pg_cron) |
 | **Link do cliente** | Em Empresas: link só de leitura (portal) para o cliente ver pendências de treinamentos e ASOs, plano de ação, extintores, equipamentos e inspeções |
 | **Proteção do cadastro** | Campo-armadilha contra robôs, tempo mínimo de preenchimento e limite de cadastros e de recuperações por IP |
+| **Histórico de alterações** | Quem criou, alterou ou apagou cada registro e quando (campos alterados), com filtro por pessoa e tipo; não pode ser editado nem apagado |
+| **PDF e compartilhar** | Botão em todos os documentos (ficha de EPI, APR, PT, OS, relatórios, inspeções...): gera PDF A4 no aparelho e, no celular, abre o compartilhar (WhatsApp, e-mail) |
+| **Painel do administrador** | Só para administradores: contas, contas ativas, equipes, uso, gráficos de cadastros e alterações, e bloqueio de contas (sem ver o conteúdo dos dados) |
 | **Busca global** | Botão Buscar (ou Ctrl+K) que procura em todos os cadastros e abre o registro |
 | **Relatório mensal** | Indicadores, TF/TG do mês e do ano, ocorrências, inspeções, treinamentos, DDS, plano de ação e pendências |
 | **Configurações** | Perfil do técnico, seu logo, cor do sistema, antecedência dos alertas, tema claro/escuro, backup/importação |

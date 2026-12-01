@@ -595,3 +595,32 @@ a.stat:hover { text-decoration: none; border-color: var(--primary); }
 .portal-vazio { display: flex; gap: 8px; align-items: center; color: var(--muted); padding: 16px; margin: 0; }
 .portal-vazio svg { color: var(--ok); }
 @media print { .portal { padding: 0; } }
+
+/* ---------- Histórico e administrador ---------- */
+.campo-busca { position: relative; display: flex; align-items: center; }
+.campo-busca svg { position: absolute; left: 10px; color: var(--muted); pointer-events: none; }
+.campo-busca .input { padding-left: 34px; }
+.filtros-historico { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+@media (max-width: 700px) { .filtros-historico { grid-template-columns: 1fr; } }
+.historico { display: grid; gap: 16px; justify-items: start; }
+.historico section { width: 100%; }
+.historico-dia { font-size: 13px; color: var(--muted); margin: 0 0 6px; }
+.historico ul { list-style: none; margin: 0; padding: 0; }
+.historico li { display: flex; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--border); font-size: 14px; align-items: baseline; }
+.historico li:last-child { border-bottom: none; }
+.historico .hora { color: var(--muted); font-variant-numeric: tabular-nums; flex-shrink: 0; width: 42px; }
+.historico .resumo { font-weight: 600; }
+
+/* ---------- PDF (cópia do documento em cores claras, fora da tela) ---------- */
+.modo-pdf {
+  --bg: #ffffff; --surface: #ffffff; --surface-2: #f8faf9; --border: #e2e8e5; --text: #17201b; --muted: #5f6b65;
+  --primary: #15803d; --primary-soft: #e3f4e9; --danger: #dc2626; --danger-soft: #fdecec; --warn: #b45309; --warn-soft: #fef3e2;
+  --ok: #15803d; --ok-soft: #e3f4e9; --info: #1d4ed8; --info-soft: #e7eefe;
+  color: #111; font-family: 'Inter', system-ui, sans-serif; font-size: 15px; line-height: 1.5; color-scheme: light;
+}
+.modo-pdf .nao-imprimir, .modo-pdf .btn, .modo-pdf .foto-add, .modo-pdf .foto-remover { display: none !important; }
+.modo-pdf .so-impressao { display: block !important; }
+.modo-pdf .doc { border: none; padding: 0; border-radius: 0; overflow: visible; }
+.modo-pdf .card { box-shadow: none; }
+.girando { animation: girar 1s linear infinite; }
+@keyframes girar { to { transform: rotate(360deg); } }

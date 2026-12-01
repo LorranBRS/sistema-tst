@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import {
   AlertTriangle, Building2, Calculator, ClipboardCheck, FileWarning, GraduationCap, HardHat, LayoutDashboard, ListTodo, Menu,
-  MessagesSquare, Moon, FlaskConical, BadgeCheck, UserCog, Gauge, UserMinus, Megaphone, BarChart3, Wrench, Siren, Timer, Map as MapIcon, FileSignature, CalendarDays, FireExtinguisher, ShieldAlert, UsersRound, Download, WifiOff, Palette, Check, FileBarChart, FileCheck2, Grid3x3, PackageCheck, Sun, Settings, ShieldCheck, Stethoscope, BookOpen, Users,
+  MessagesSquare, Moon, FlaskConical, BadgeCheck, UserCog, History, ShieldEllipsis, Gauge, UserMinus, Megaphone, BarChart3, Wrench, Siren, Timer, Map as MapIcon, FileSignature, CalendarDays, FireExtinguisher, ShieldAlert, UsersRound, Download, WifiOff, Palette, Check, FileBarChart, FileCheck2, Grid3x3, PackageCheck, Sun, Settings, ShieldCheck, Stethoscope, BookOpen, Users,
 } from 'lucide-react'
 import { Link, ToastHost, navegar, useRota } from './components/ui'
 import { Pagina, PaginaDds, cfgAcoes, cfgAsos, cfgColaboradores, cfgEmpresas, cfgEntregas, cfgEpis, cfgOcorrencias, cfgTreinamentos } from './pages/cadastros'
@@ -39,6 +39,8 @@ import Recuperar from './pages/Recuperar'
 import Convite from './pages/Convite'
 import Portal from './pages/Portal'
 import ContaEquipe, { ModalCodigoRecuperacao } from './pages/ContaEquipe'
+import Historico from './pages/Historico'
+import Admin from './pages/Admin'
 
 // Com a nuvem configurada, o sistema exige conta: quem não entrou vê a apresentação, o login e o cadastro.
 // Sem as chaves do Supabase (ex.: desenvolvimento), abre direto no painel com os dados do aparelho.
@@ -65,6 +67,8 @@ interface ItemMenu {
   icone: ReactNode
   pagina: () => ReactNode
   contador?: (d: DB) => number
+  /** só aparece para o administrador do TST na Mão */
+  soAdmin?: boolean
 }
 
 const MENU: { grupo: string; itens: ItemMenu[] }[] = [
@@ -133,7 +137,11 @@ const MENU: { grupo: string; itens: ItemMenu[] }[] = [
     itens: [
       { rota: '/app/calculadoras', nome: 'Calculadoras', icone: <Calculator size={18} />, pagina: () => <Calculadoras /> },
       { rota: '/app/nrs', nome: 'NRs', icone: <BookOpen size={18} />, pagina: () => <Nrs /> },
-      ...(nuvemConfigurada ? [{ rota: '/app/conta', nome: 'Conta e equipe', icone: <UserCog size={18} />, pagina: () => <ContaEquipe /> }] : []),
+      ...(nuvemConfigurada ? [
+        { rota: '/app/conta', nome: 'Conta e equipe', icone: <UserCog size={18} />, pagina: () => <ContaEquipe /> },
+        { rota: '/app/historico', nome: 'Histórico', icone: <History size={18} />, pagina: () => <Historico /> },
+      ] : []),
+      { rota: '/app/admin', nome: 'Administrador', icone: <ShieldEllipsis size={18} />, pagina: () => <Admin />, soAdmin: true },
       { rota: '/app/configuracoes', nome: 'Configurações', icone: <Settings size={18} />, pagina: () => <Configuracoes /> },
     ],
   },
@@ -239,7 +247,7 @@ export default function App() {
         {MENU.map((g) => (
           <nav key={g.grupo || 'inicio'}>
             {g.grupo && <div className="nav-group">{g.grupo}</div>}
-            {g.itens.map((i) => {
+            {g.itens.filter((i) => !i.soAdmin || nuvem.admin).map((i) => {
               const n = i.contador?.(d) ?? 0
               return (
                 <Link key={i.rota} to={i.rota} className={'nav-link' + (ativo === i.rota ? ' ativo' : '')}>
@@ -251,7 +259,7 @@ export default function App() {
             })}
           </nav>
         ))}
-        <div className="sidebar-foot">{nuvemConfigurada ? 'Dados salvos na sua conta' : 'Dados salvos neste navegador'} · v2.0</div>
+        <div className="sidebar-foot">{nuvemConfigurada ? 'Dados salvos na sua conta' : 'Dados salvos neste navegador'} · v2.1</div>
       </aside>
       {menuAberto && <div onClick={() => setMenuAberto(false)} style={{ position: 'fixed', inset: 0, zIndex: 55 }} />}
       <div className="main">

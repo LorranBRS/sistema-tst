@@ -7,6 +7,7 @@ import { DOCS_EMPRESA_TERCEIRO, DOCS_TRAB_TERCEIRO } from '../lib/catalogos'
 import { daEmpresaAtiva, db, nomes, useDB } from '../lib/store'
 import type { Contratada, DocEntregue, Terceiro } from '../lib/types'
 import { fmtData, hoje, situacao, textoPrazo } from '../lib/utils'
+import { BotaoPdf } from '../components/BotaoPdf'
 
 /** Pendências que impedem a entrada (documento faltando ou vencido) e avisos (a vencer). */
 export function avaliar(c: Contratada, t: Terceiro | null, alerta = 30) {
@@ -149,6 +150,7 @@ export function DetalheContratada({ id }: { id: string }) {
         <PageHead titulo={c.nome} sub={`${c.servico || 'Serviço não informado'} · cliente: ${empresa?.nome ?? '—'}`}>
           <button className="btn btn-danger" onClick={() => { if (confirm(`Excluir a contratada ${c.nome} e seus trabalhadores?`)) { trab.forEach((t) => db.remover('terceiros', t.id)); db.remover('contratadas', c.id); navegar('/app/terceiros') } }}><Trash2 size={16} /></button>
           <button className="btn btn-primary" onClick={() => window.print()}><Printer size={16} /> Lista para a portaria</button>
+          <BotaoPdf />
         </PageHead>
 
         <div className="grid grid-2" style={{ marginBottom: 16 }}>

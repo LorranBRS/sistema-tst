@@ -7,6 +7,7 @@ import { CORES_RISCO, ESCALA_PROB, ESCALA_SEV, TIPOS_RISCO, nivelRisco } from '.
 import { daEmpresaAtiva, db, useDB } from '../lib/store'
 import type { Risco } from '../lib/types'
 import { addDias, fmtData, hoje } from '../lib/utils'
+import { BotaoPdf } from '../components/BotaoPdf'
 
 export const nivelDe = (r: Pick<Risco, 'probabilidade' | 'severidade'>) => nivelRisco(parseInt(r.probabilidade) || 1, parseInt(r.severidade) || 1)
 
@@ -149,6 +150,7 @@ export function ImprimirInventario() {
       <div className="nao-imprimir">
         <PageHead titulo="Imprimir inventário de riscos" sub={empresa ? empresa.nome : 'Todas as empresas — escolha uma empresa no topo para imprimir só a dela'}>
           <button className="btn btn-primary" onClick={() => window.print()}><Printer size={16} /> Imprimir / PDF</button>
+          <BotaoPdf />
         </PageHead>
       </div>
       <div className="doc">

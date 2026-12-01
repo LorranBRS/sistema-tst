@@ -16,6 +16,13 @@ function useLargura() {
   return [ref, w] as const
 }
 
+/** Rótulo do eixo: inteiro se couber; mês vira a inicial (J, F, M...); outros aparecem a cada poucas barras. */
+function rotuloEixo(r: string, i: number, larg: number) {
+  if (larg >= 26 || r.length * 6.5 <= larg) return r
+  if (/^[a-zç]{3}$/i.test(r)) return r.charAt(0).toUpperCase()
+  return i % Math.ceil((r.length * 6.5 + 6) / larg) === 0 ? r : ''
+}
+
 export interface Serie { nome: string; cor: string }
 interface Dica { x: number; y: number; conteudo: ReactNode }
 
@@ -70,7 +77,7 @@ export function BarrasVerticais({ rotulos, valores, series, formato = (v) => Str
             const cx = esq + larg * i + larg / 2
             let acum = 0
             return (
-              <g key={r}>
+              <g key={i}>
                 {valores[i].map((v, k) => {
                   if (!v) return null
                   const y0 = y(acum), y1 = y(acum + v)
@@ -81,7 +88,7 @@ export function BarrasVerticais({ rotulos, valores, series, formato = (v) => Str
                     <rect key={k} x={cx - barra / 2} y={y1 + (k > 0 ? 1 : 0)} width={barra} height={Math.max(1, h - (k > 0 ? 1 : 0))} rx={topoDaPilha ? 4 : 0} fill={series[k].cor} />
                   )
                 })}
-                <text x={cx} y={H - 6} textAnchor="middle" className="viz-eixo">{larg < 26 ? r.charAt(0).toUpperCase() : r}</text>
+                <text x={cx} y={H - 6} textAnchor="middle" className="viz-eixo">{rotuloEixo(r, i, larg)}</text>
                 <rect
                   x={cx - larg / 2} y={topo} width={larg} height={base - topo} fill="transparent"
                   onMouseMove={(e) => {
@@ -151,8 +158,8 @@ export function Linha({ rotulos, valores, cor, min = 0, max = 100, formato = (v)
           {segs.map((d, i) => <path key={i} d={d} fill="none" stroke={cor} strokeWidth={2} strokeLinejoin="round" />)}
           {valores.map((v, i) => v !== null && <circle key={i} cx={x(i)} cy={y(v)} r={4.5} fill={cor} stroke="var(--surface)" strokeWidth={2} />)}
           {rotulos.map((r, i) => (
-            <g key={r}>
-              <text x={x(i)} y={H - 6} textAnchor="middle" className="viz-eixo">{larg < 26 ? r.charAt(0).toUpperCase() : r}</text>
+            <g key={i}>
+              <text x={x(i)} y={H - 6} textAnchor="middle" className="viz-eixo">{rotuloEixo(r, i, larg)}</text>
               <rect x={x(i) - larg / 2} y={topo} width={larg} height={base - topo} fill="transparent" onMouseMove={(e) => {
                 const box = (e.currentTarget.ownerSVGElement!.parentElement as HTMLElement).getBoundingClientRect()
                 setDica({ x: e.clientX - box.left, y: e.clientY - box.top, conteudo: <><b>{r}</b><div>{valores[i] === null ? 'Sem dado' : formato(valores[i]!)}</div></> })

@@ -9,6 +9,7 @@ import type { DB, OrdemServico } from '../lib/types'
 import { fmtData, hoje, normalizar } from '../lib/utils'
 import { cursosDaFuncao } from './Matriz'
 import { nivelDe } from './Riscos'
+import { BotaoPdf } from '../components/BotaoPdf'
 
 const mesma = (a: string, b: string) => normalizar(a.trim()) === normalizar(b.trim())
 
@@ -108,6 +109,7 @@ export function EditarOrdem({ id }: { id: string }) {
             {colabs.map((c) => <option key={c.id} value={c.id}>Imprimir: {c.nome}</option>)}
           </select>
           <button className="btn btn-primary" onClick={() => window.print()}><Printer size={16} /> Imprimir / PDF</button>
+          <BotaoPdf />
         </PageHead>
 
         <div className="grid grid-2" style={{ marginBottom: 16 }}>

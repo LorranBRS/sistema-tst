@@ -7,6 +7,7 @@ import { INCOMPATIVEIS, PICTOGRAMAS_GHS, rotuloGhs } from '../lib/catalogos'
 import { daEmpresaAtiva, nomes, useDB } from '../lib/store'
 import type { Quimico } from '../lib/types'
 import { diasAte, fmtData, hoje, normalizar } from '../lib/utils'
+import { BotaoPdf } from '../components/BotaoPdf'
 
 const cods = (q: Pick<Quimico, 'ghs'>) => (q.ghs ?? []).map((g) => g.slice(0, 5))
 const fdsAntiga = (q: Quimico) => !!q.dataFds && diasAte(q.dataFds) < -5 * 365
@@ -118,6 +119,7 @@ export function ImprimirQuimicos() {
       <div className="nao-imprimir">
         <PageHead titulo="Imprimir inventário de produtos químicos" sub={empresa ? empresa.nome : 'Todas as empresas — escolha uma empresa no topo para imprimir só a dela'}>
           <button className="btn btn-primary" onClick={() => window.print()}><Printer size={16} /> Imprimir / PDF</button>
+          <BotaoPdf />
         </PageHead>
       </div>
       <div className="doc">

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { AlertTriangle, CheckCircle2, ClipboardCheck, FireExtinguisher, ListTodo, Printer, Wrench } from 'lucide-react'
 import { lerPortal } from '../lib/nuvem'
 import { fmtData } from '../lib/utils'
+import { BotaoPdf } from '../components/BotaoPdf'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Dados = Record<string, any>
@@ -36,6 +37,7 @@ export default function Portal({ token }: { token: string }) {
           <div className="sub">{d.empresa.cnpj && `CNPJ ${d.empresa.cnpj} · `}Situação em {fmtData(d.hoje)} · responsável técnico: {d.tecnico.nome}{d.tecnico.registro ? ` (${d.tecnico.registro})` : ''}</div>
         </div>
         <button className="btn nao-imprimir" onClick={() => window.print()}><Printer size={16} /> Imprimir</button>
+          <BotaoPdf alvo=".portal" />
       </header>
 
       <div className="grid grid-4 portal-numeros">

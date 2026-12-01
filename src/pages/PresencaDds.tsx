@@ -5,6 +5,7 @@ import { CabecalhoDoc, Link, PageHead, Vazio } from '../components/ui'
 import { TEMAS_DDS } from '../lib/catalogos'
 import { db, useDB } from '../lib/store'
 import { fmtData } from '../lib/utils'
+import { BotaoPdf } from '../components/BotaoPdf'
 
 export default function PresencaDds({ id }: { id: string }) {
   const d = useDB()
@@ -23,6 +24,7 @@ export default function PresencaDds({ id }: { id: string }) {
       <div className="nao-imprimir">
         <PageHead titulo={`Lista de presença · ${dds.tema}`} sub={`${empresa?.nome ?? '—'} · ${fmtData(dds.data)} · conduzido por ${dds.responsavel}`}>
           <button className="btn btn-primary" onClick={() => window.print()}><Printer size={16} /> Imprimir / PDF</button>
+          <BotaoPdf />
         </PageHead>
         {texto && (
           <div className="card card-pad">

@@ -8,6 +8,7 @@ import { daEmpresaAtiva, db, nomes, useDB } from '../lib/store'
 import type { Simulado } from '../lib/types'
 import { addDias, fmtData, hoje } from '../lib/utils'
 import { statusCurso } from './Matriz'
+import { BotaoPdf } from '../components/BotaoPdf'
 
 export const CURSO_BRIGADA = 'NR-23 Brigada de incêndio'
 const ROT = { ok: 'Em dia', avencer: 'A vencer', vencido: 'Vencido', falta: 'Sem treinamento' }
@@ -153,6 +154,7 @@ export function RelatorioSimulado({ id }: { id: string }) {
       <div className="nao-imprimir">
         <PageHead titulo={`Relatório do simulado · ${s.tipo}`} sub={`${empresa?.nome ?? '—'} · ${fmtData(s.data)}`}>
           <button className="btn btn-primary" onClick={() => window.print()}><Printer size={16} /> Imprimir / PDF</button>
+          <BotaoPdf />
         </PageHead>
       </div>
       <div className="doc">

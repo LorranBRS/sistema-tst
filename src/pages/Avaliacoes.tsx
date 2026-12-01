@@ -7,6 +7,7 @@ import { AGENTES_AMBIENTAIS, classificarAvaliacao } from '../lib/catalogos'
 import { daEmpresaAtiva, db, nomes, useDB } from '../lib/store'
 import type { Avaliacao, DB } from '../lib/types'
 import { addDias, addMeses, fmtData, hoje, situacao } from '../lib/utils'
+import { BotaoPdf } from '../components/BotaoPdf'
 
 const num = (v: unknown) => Number(String(v ?? '').replace(',', '.'))
 const fmtV = (v: unknown) => (v === '' || v == null || !isFinite(num(v)) ? '—' : num(v).toLocaleString('pt-BR', { maximumFractionDigits: num(v) < 1 ? 4 : 1 }))
@@ -162,6 +163,7 @@ export function ImprimirAvaliacoes() {
       <div className="nao-imprimir">
         <PageHead titulo="Imprimir avaliações ambientais" sub={empresa ? empresa.nome : 'Todas as empresas — escolha uma empresa no topo para imprimir só a dela'}>
           <button className="btn btn-primary" onClick={() => window.print()}><Printer size={16} /> Imprimir / PDF</button>
+          <BotaoPdf />
         </PageHead>
       </div>
       <div className="doc">

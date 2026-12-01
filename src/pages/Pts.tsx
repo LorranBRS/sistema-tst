@@ -7,6 +7,7 @@ import { REF_GASES, TIPOS_PT } from '../lib/catalogos'
 import { daEmpresaAtiva, db, nomes, useDB } from '../lib/store'
 import type { ItemPt, Pt } from '../lib/types'
 import { fmtData, hoje } from '../lib/utils'
+import { BotaoPdf } from '../components/BotaoPdf'
 
 const CORES_STATUS_PT: Record<string, string> = { Aberta: 'info', Encerrada: 'ok', Cancelada: '' }
 
@@ -179,6 +180,7 @@ export function EditarPt({ id }: { id: string }) {
             <option>Aberta</option><option>Encerrada</option><option>Cancelada</option>
           </select>
           <button className="btn btn-primary" onClick={() => window.print()}><Printer size={16} /> Imprimir / PDF</button>
+          <BotaoPdf />
         </PageHead>
 
         {(naoConf > 0 || fora.length > 0) && (

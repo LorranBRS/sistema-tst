@@ -5,6 +5,7 @@ import { nivelRisco } from '../lib/catalogos'
 import { daEmpresaAtiva, db, nomes, useDB } from '../lib/store'
 import type { Apr, EtapaApr } from '../lib/types'
 import { fmtData, hoje } from '../lib/utils'
+import { BotaoPdf } from '../components/BotaoPdf'
 
 const etapaVazia = (): EtapaApr => ({ etapa: '', perigos: '', riscos: '', probabilidade: 1, severidade: 1, medidas: '', epis: '' })
 
@@ -118,6 +119,7 @@ export function EditarApr({ id }: { id: string }) {
           <button className="btn btn-primary" onClick={() => window.print()}>
             <Printer size={16} /> Imprimir / PDF
           </button>
+          <BotaoPdf />
         </PageHead>
 
         <div className="card card-pad" style={{ marginBottom: 16 }}>

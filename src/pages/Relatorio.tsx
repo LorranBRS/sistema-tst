@@ -9,6 +9,7 @@ import type { DB } from '../lib/types'
 import { diasAte, fmtData, fmtNum, hoje } from '../lib/utils'
 import { resumo } from './Inspecoes'
 import { cursosDaFuncao, statusCurso } from './Matriz'
+import { BotaoPdf } from '../components/BotaoPdf'
 
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro']
 
@@ -67,6 +68,7 @@ export default function Relatorio() {
       <div className="nao-imprimir">
         <PageHead titulo="Relatório mensal" sub="Resumo de SST do mês por empresa: indicadores, ocorrências, inspeções, treinamentos, DDS e pendências.">
           <button className="btn btn-primary" onClick={() => window.print()}><Printer size={16} /> Imprimir / PDF</button>
+          <BotaoPdf />
         </PageHead>
         <div className="card card-pad" style={{ marginBottom: 16 }}>
           <div className="form-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))' }}>

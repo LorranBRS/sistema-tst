@@ -6,6 +6,7 @@ import { Fotos } from '../components/Fotos'
 import { daEmpresaAtiva, db, nomes, useDB } from '../lib/store'
 import type { DB, Inspecao, ModeloProprio, Resposta } from '../lib/types'
 import { addDias, fmtData, hoje } from '../lib/utils'
+import { BotaoPdf } from '../components/BotaoPdf'
 
 export function resumo(i: Inspecao) {
   const c = i.itens.filter((x) => x.resposta === 'C').length
@@ -229,6 +230,7 @@ export function ExecutarInspecao({ id }: { id: string }) {
         <button className="btn" onClick={() => window.print()}>
           <Printer size={16} /> Imprimir / PDF
         </button>
+          <BotaoPdf alvo=".content" />
         {r.nc > 0 && (
           <button className="btn" onClick={gerarAcoes} disabled={insp.acoesGeradas}>
             <ListPlus size={16} /> {insp.acoesGeradas ? 'Ações já geradas' : `Gerar ${r.nc} ação(ões)`}

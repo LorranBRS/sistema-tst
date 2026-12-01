@@ -7,6 +7,7 @@ import { useSyncExternalStore } from 'react'
 import { db, ouvirMudancasLocais } from './store'
 import { apagarTodasFotos, idsDasFotos, lerFoto, restaurarFotos } from './fotos'
 import { mesclar } from './mesclar'
+import { diferencas, type Mudanca } from './historico'
 import type { DB } from './types'
 
 const URL_NUVEM = import.meta.env.VITE_SUPABASE_URL as string | undefined
@@ -33,6 +34,8 @@ interface EstadoNuvem {
   /** código de recuperação recém-gerado, para mostrar uma única vez */
   codigoNovo?: string
   recuperandoSenha?: boolean
+  /** é administrador do TST na Mão (painel do administrador) */
+  admin?: boolean
 }
 
 /* ---------- estado observável ---------- */
@@ -162,6 +165,7 @@ export async function sair() {
 function traduzir(msg: string) {
   const m = msg.toLowerCase()
   if (m.includes('invalid login')) return 'E-mail/celular ou senha incorretos.'
+  if (m.includes('banned')) return 'Esta conta foi bloqueada. Fale com o suporte do TST na Mão.'
   if (m.includes('password should be')) return 'A senha precisa ter pelo menos 6 caracteres.'
   if (m.includes('same password') || m.includes('different from the old')) return 'A nova senha precisa ser diferente da atual.'
   if (m.includes('rate limit') || m.includes('security purposes') || m.includes('too many')) return 'Muitas tentativas seguidas. Aguarde um pouco e tente de novo.'
@@ -335,7 +339,7 @@ async function usarDaNuvem(remoto: { dados: Partial<DB>; versao: number }) {
 }
 
 /** Envia os dados; se outro aparelho salvou antes, mescla e tenta de novo. */
-async function enviar(tentativa = 0): Promise<void> {
+async function enviar(tentativa = 0, mudancas?: Mudanca[]): Promise<void> {
   const sessao = estado.sessao
   const meta = lerMeta()
   if (!sb || !sessao || !meta || meta.userId !== sessao.user.id) return
@@ -347,12 +351,15 @@ async function enviar(tentativa = 0): Promise<void> {
     await enviarFotos(meta)
     await enviarPerfil(meta)
     const dados = dadosParaEnviar()
+    // o que ESTE técnico mudou desde a última sincronização (calculado antes de qualquer mesclagem)
+    const minhas = mudancas ?? diferencas(lerBase(), dados)
     const { data, error } = await sb.rpc('salvar_espaco', { p_dados: dados, p_versao_base: meta.versao })
     if (error) throw error
     if (typeof data === 'number') {
       gravarBase(dados)
       gravarMeta({ ...lerMeta()!, versao: data, pendente: false })
       mudar({ status: 'em-dia', ultima: new Date().toISOString(), erro: undefined })
+      registrarHistorico(meta, minhas).catch(() => {})
     } else if (tentativa < 3) {
       // outro aparelho / outro técnico salvou antes: junta as duas versões
       const remoto = await baixar(meta.espacoId)
@@ -361,7 +368,7 @@ async function enviar(tentativa = 0): Promise<void> {
       gravarBase(remoto.dados)
       gravarMeta({ ...lerMeta()!, versao: remoto.versao, pendente: true })
       baixarFotosQueFaltam().catch(() => {})
-      return enviar(tentativa + 1)
+      return enviar(tentativa + 1, minhas)
     } else {
       throw new Error('Muitas alterações ao mesmo tempo. Tente sincronizar de novo.')
     }
@@ -371,6 +378,38 @@ async function enviar(tentativa = 0): Promise<void> {
     if (tentativa === 0) ocupado = false
   }
 }
+
+/** Grava no histórico o que este técnico fez (até 300 linhas por envio). */
+async function registrarHistorico(meta: Meta, mudancas: Mudanca[]) {
+  if (!sb || !mudancas.length) return
+  const autor = nomeDoUsuario(estado.sessao) || db.estado.config.tecnico || rotuloUsuario(estado.sessao)
+  const linhas = mudancas.slice(0, 300).map((m) => ({ ...m, espaco_id: meta.espacoId, user_id: meta.userId, autor }))
+  if (mudancas.length > 300) linhas.push({ colecao: 'dados', registro_id: null, acao: 'alterou', resumo: `e mais ${mudancas.length - 300} alteração(ões)`, campos: [], espaco_id: meta.espacoId, user_id: meta.userId, autor })
+  await sb.from('historico').insert(linhas)
+}
+
+export interface LinhaHistorico extends Mudanca { id: number; autor: string; user_id: string | null; em: string }
+
+/** Últimas alterações da conta/equipe (mais recentes primeiro). */
+export async function listarHistorico(opcoes: { antesDe?: number; registroId?: string; limite?: number } = {}): Promise<LinhaHistorico[]> {
+  if (!sb) return []
+  let q = sb.from('historico').select('id, autor, user_id, colecao, registro_id, acao, resumo, campos, em').order('id', { ascending: false }).limit(opcoes.limite ?? 200)
+  if (opcoes.antesDe) q = q.lt('id', opcoes.antesDe)
+  if (opcoes.registroId) q = q.eq('registro_id', opcoes.registroId)
+  const { data, error } = await q
+  if (error) throw new Error(traduzir(error.message))
+  return (data ?? []) as LinhaHistorico[]
+}
+
+/* ---------- administrador ---------- */
+export async function conferirAdmin() {
+  if (!sb || !estado.sessao) return
+  const { data } = await sb.rpc('sou_admin')
+  mudar({ admin: data === true })
+}
+export const adminResumo = () => rpc('admin_resumo') as Promise<Record<string, unknown>>
+export const adminUsuarios = () => rpc('admin_usuarios') as Promise<Record<string, unknown>[]>
+export const adminBloquear = (userId: string, bloquear: boolean) => rpc('admin_bloquear', { p_user: userId, p_bloquear: bloquear })
 
 function agendarEnvio(ms = 2000) {
   window.clearTimeout(temporizador)
@@ -479,21 +518,21 @@ export function iniciarNuvem() {
   if (!sb) return
   sb.auth.getSession().then(({ data }) => {
     mudar({ pronto: true, sessao: data.session, status: data.session ? 'pendente' : 'sem-conta' })
-    if (data.session) aoEntrar(data.session)
+    if (data.session) { aoEntrar(data.session); conferirAdmin().catch(() => {}) }
   })
   sb.auth.onAuthStateChange((evento, sessao) => {
     if (evento === 'PASSWORD_RECOVERY') mudar({ recuperandoSenha: true })
     if (evento === 'SIGNED_IN' && sessao && sessao.user.id !== estado.sessao?.user.id) {
       mudar({ sessao })
       if (window.location.search) history.replaceState(null, '', window.location.pathname + window.location.hash)
-      setTimeout(() => aoEntrar(sessao), 0)
+      setTimeout(() => { aoEntrar(sessao); conferirAdmin().catch(() => {}) }, 0)
     } else if (evento === 'SIGNED_OUT') {
       gravarMeta(null)
       gravarBase(null)
       try { localStorage.removeItem('sistema-tst:perfil-enviado') } catch { /* */ }
       db.limparAparelho()
       apagarTodasFotos().catch(() => {})
-      mudar({ sessao: null, status: 'sem-conta', ultima: undefined, erro: undefined, espaco: null })
+      mudar({ sessao: null, status: 'sem-conta', ultima: undefined, erro: undefined, espaco: null, admin: false })
     } else if (sessao) {
       mudar({ sessao })
     }

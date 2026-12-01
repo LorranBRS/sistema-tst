@@ -7,6 +7,7 @@ import { CATEGORIAS_6M } from '../lib/catalogos'
 import { db, nomes, useDB } from '../lib/store'
 import type { Investigacao as Inv } from '../lib/types'
 import { addDias, fmtData, hoje } from '../lib/utils'
+import { BotaoPdf } from '../components/BotaoPdf'
 
 const nova = (): Inv => ({
   dataInicio: hoje(),
@@ -63,6 +64,7 @@ export default function Investigacao({ id }: { id: string }) {
             <ListPlus size={16} /> {inv.acoesGeradas ? 'Ações já geradas' : 'Gerar ações'}
           </button>
           <button className="btn" onClick={() => window.print()}><Printer size={16} /> Imprimir / PDF</button>
+          <BotaoPdf />
           {inv.concluida ? (
             <button className="btn" onClick={() => { set({ concluida: false }); db.atualizar('ocorrencias', oc.id, { status: 'Em investigação' }) }}>Reabrir</button>
           ) : (
