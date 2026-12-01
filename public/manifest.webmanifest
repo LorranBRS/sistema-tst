@@ -1,6 +1,6 @@
 {
-  "name": "Sistema TST – Segurança do Trabalho",
-  "short_name": "Sistema TST",
+  "name": "TST na Mão – Segurança do Trabalho",
+  "short_name": "TST na Mão",
   "description": "Gestão de segurança do trabalho para técnicos: EPIs, treinamentos, ASOs, inspeções, APR, PT, DDS e ocorrências.",
   "lang": "pt-BR",
   "start_url": "./#/app",

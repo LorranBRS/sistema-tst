@@ -98,3 +98,9 @@ export async function restaurarFotos(fotos: Record<string, string>) {
   }
   window.dispatchEvent(new Event(EVENTO_FOTOS))
 }
+
+/** Apaga todas as fotos deste aparelho (ao sair da conta). */
+export async function apagarTodasFotos() {
+  cache.clear()
+  await operar('readwrite', (s) => s.clear())
+}

@@ -1,21 +1,37 @@
-import { AlertTriangle, ArrowRight, Calculator, Check, ClipboardCheck, FileSpreadsheet, GraduationCap, HardHat, MessagesSquare, ShieldCheck, Stethoscope } from 'lucide-react'
+// Tela de apresentação do TST na Mão (aberta para quem ainda não entrou na conta).
+import {
+  AlertTriangle, ArrowRight, BarChart3, ClipboardCheck, FileText, FireExtinguisher, FlaskConical, GraduationCap, HardHat, PenLine, ShieldAlert, Smartphone, Stethoscope, UsersRound, WifiOff,
+} from 'lucide-react'
 import { Link } from '../components/ui'
 
 const RECURSOS = [
-  { ico: <HardHat size={20} />, t: 'EPIs e ficha NR-6', p: 'Catálogo com validade do CA, estoque mínimo, entregas com baixa automática e ficha de EPI pronta para assinar.' },
-  { ico: <GraduationCap size={20} />, t: 'Treinamentos por NR', p: 'NR-10, NR-35, NR-33, CIPA, brigada e outros, com a data da reciclagem calculada sozinha.' },
-  { ico: <Stethoscope size={20} />, t: 'ASOs (NR-7)', p: 'Admissional, periódico, retorno e demissional, com alerta antes do próximo exame.' },
-  { ico: <ClipboardCheck size={20} />, t: 'Inspeções em campo', p: 'Checklists de NR-10, 12, 18, 23 e 35 pelo celular. Não conformidades viram ações em um clique.' },
-  { ico: <AlertTriangle size={20} />, t: 'APR e ocorrências', p: 'Análise de risco com matriz 5×5, registro de acidentes, controle de CAT e dias sem acidentes.' },
-  { ico: <MessagesSquare size={20} />, t: 'DDS e plano de ação', p: 'Banco de temas de DDS, registro de participação e plano de ação 5W2H com prazos.' },
-  { ico: <Calculator size={20} />, t: 'Calculadoras', p: 'Taxa de frequência e gravidade, dose de ruído, IBUTG e adicionais de insalubridade e periculosidade.' },
-  { ico: <FileSpreadsheet size={20} />, t: 'Relatórios', p: 'Exportação em CSV para Excel e impressão em PDF de fichas, APRs e inspeções.' },
+  { ico: <AlertTriangle size={20} />, t: 'Painel de vencimentos', p: 'Treinamentos, ASOs, CAs de EPI, extintores e equipamentos vencidos ou perto de vencer, numa tela só.' },
+  { ico: <GraduationCap size={20} />, t: 'Matriz de treinamentos', p: 'Cursos exigidos por função e quem precisa de reciclagem ou ainda não fez o curso.' },
+  { ico: <ClipboardCheck size={20} />, t: 'Inspeções por NR', p: 'Checklists de campo pelo celular, com foto da não conformidade e plano de ação gerado na hora.' },
+  { ico: <HardHat size={20} />, t: 'EPIs e ficha NR-6', p: 'Estoque, validade do CA, entregas com baixa automática e ficha de EPI assinada na tela.' },
+  { ico: <ShieldAlert size={20} />, t: 'PGR e avaliações', p: 'Inventário de riscos com matriz 5×5, mapa de riscos e avaliações ambientais com limites da NR-15.' },
+  { ico: <Stethoscope size={20} />, t: 'ASOs e absenteísmo', p: 'Periódicos com alerta antes de vencer, atestados, taxa de absenteísmo e aviso de ASO de retorno.' },
+  { ico: <FireExtinguisher size={20} />, t: 'Emergência', p: 'Extintores (recarga, teste e inspeção mensal), brigada e relatórios de simulado.' },
+  { ico: <UsersRound size={20} />, t: 'CIPA e SIPAT', p: 'Mandato, reuniões com ata assinada, programação da SIPAT e lista de presença.' },
+  { ico: <FlaskConical size={20} />, t: 'Químicos e terceiros', p: 'Inventário com FDS e pictogramas GHS, alerta de incompatibilidade e documentos das contratadas.' },
+  { ico: <FileText size={20} />, t: 'Documentos prontos', p: 'APR, PT, ordem de serviço, investigação de acidente e relatório mensal para imprimir ou salvar em PDF.' },
+  { ico: <BarChart3 size={20} />, t: 'Indicadores', p: 'Taxas de frequência e gravidade, conformidade das inspeções e gráficos do ano por empresa.' },
+  { ico: <WifiOff size={20} />, t: 'Funciona sem internet', p: 'Instale no celular e use em obra ou área sem sinal; tudo sincroniza quando a conexão volta.' },
 ]
 
-const PLANOS = [
-  { nome: 'Gratuito', preco: 'R$ 0', desc: 'Para conhecer o sistema', itens: ['1 empresa', 'Até 25 colaboradores', 'Todos os módulos', 'Dados no navegador'], destaque: false },
-  { nome: 'Profissional', preco: 'R$ 49', desc: 'Para o técnico de uma empresa', itens: ['Empresas ilimitadas', 'Colaboradores ilimitados', 'Sincronização na nuvem*', 'Assinatura digital*'], destaque: true },
-  { nome: 'Consultoria', preco: 'R$ 129', desc: 'Para quem atende vários clientes', itens: ['Tudo do Profissional', 'Equipe com vários técnicos*', 'Portal do cliente*', 'Relatórios com sua marca*'], destaque: false },
+const DESTAQUES = [
+  {
+    img: 'apresentacao/matriz.webp',
+    alt: 'Matriz de treinamentos do TST na Mão',
+    titulo: 'Saiba quem vence e quem falta',
+    texto: 'A matriz cruza os cursos exigidos para cada função com os treinamentos feitos. Em um olhar você vê quem está em dia, quem está para vencer e quem ainda não fez o curso.',
+  },
+  {
+    img: 'apresentacao/relatorio.webp',
+    alt: 'Relatório mensal de segurança e saúde no trabalho',
+    titulo: 'Relatório pronto para a auditoria',
+    texto: 'Indicadores, ocorrências, inspeções, treinamentos e pendências do mês num documento com o logo da empresa e a sua assinatura.',
+  },
 ]
 
 export default function Landing() {
@@ -23,57 +39,43 @@ export default function Landing() {
     <div className="landing">
       <header className="land-nav">
         <div className="brand">
-          <span className="brand-logo"><ShieldCheck size={20} /></span>
-          <div>
-            Sistema TST<small>Segurança do Trabalho</small>
-          </div>
+          <span className="brand-logo"><img src="favicon.svg" alt="" width={36} height={36} /></span>
+          <div>TST na Mão<small>Segurança do Trabalho</small></div>
         </div>
         <span className="spacer" />
-        <a href="#recursos" className="esconde-mobile" onClick={(e) => { e.preventDefault(); document.getElementById('recursos')?.scrollIntoView({ behavior: 'smooth' }) }}>Recursos</a>
-        <a href="#planos" className="esconde-mobile" onClick={(e) => { e.preventDefault(); document.getElementById('planos')?.scrollIntoView({ behavior: 'smooth' }) }}>Planos</a>
-        <Link to="/app" className="btn btn-primary">Entrar</Link>
+        <Link to="/entrar" className="btn">Entrar</Link>
+        <Link to="/criar-conta" className="btn btn-primary esconde-mobile">Criar conta</Link>
       </header>
 
       <section className="hero">
         <div>
-          <span className="selo"><ShieldCheck size={14} /> Feito para o Técnico de Segurança do Trabalho</span>
-          <h1>
-            A rotina do TST <span>organizada</span> em um só lugar.
-          </h1>
+          <span className="selo"><HardHat size={14} /> Para técnicos e engenheiros de segurança do trabalho</span>
+          <h1>A segurança do trabalho <span>na palma da mão</span></h1>
           <p className="lead">
-            Controle EPIs, treinamentos, ASOs, inspeções, APRs, acidentes e DDS sem planilhas espalhadas. Receba alertas antes de tudo vencer e
-            gere fichas e relatórios prontos para imprimir.
+            EPIs, treinamentos, ASOs, inspeções, APR, PGR, CIPA e muito mais num lugar só. O sistema avisa o que está vencendo e deixa os documentos prontos para a auditoria.
           </p>
           <div className="ctas">
-            <Link to="/app" className="btn btn-primary">
-              Acessar a demonstração <ArrowRight size={16} />
-            </Link>
-            <a className="btn" href="https://github.com/LorranBRS/sistema-tst" target="_blank" rel="noreferrer">Ver no GitHub</a>
+            <Link to="/criar-conta" className="btn btn-primary">Criar minha conta <ArrowRight size={16} /></Link>
+            <Link to="/entrar" className="btn">Já tenho conta</Link>
           </div>
-          <p className="nota">Sem cadastro: a demonstração já vem com dados de exemplo e salva tudo no seu navegador.</p>
+          <p className="nota" style={{ display: 'flex', alignItems: 'center', gap: 6 }}><Smartphone size={15} /> No celular e no computador, até sem internet.</p>
         </div>
-        <div className="card mock" aria-hidden="true">
-          <div className="card destaque-dias" style={{ padding: 16 }}>
-            <div className="num" style={{ fontSize: 38 }}>127</div>
-            <div><strong>dias sem acidentes</strong><p>Recorde: 214 dias</p></div>
-          </div>
-          <div className="linha">
-            <div className="card stat"><div className="rotulo"><span className="ico danger"><GraduationCap size={15} /></span>Treinamentos</div><div className="valor">3</div><div className="detalhe">vencidos · 2 a vencer</div></div>
-            <div className="card stat"><div className="rotulo"><span className="ico warn"><HardHat size={15} /></span>EPIs</div><div className="valor">4</div><div className="detalhe">com alerta</div></div>
-          </div>
-          <div className="card">
-            <ul className="lista">
-              <li><div><div className="titulo">NR-35 Trabalho em altura</div><div className="sub">Treinamento · Rafael Martins</div></div><div className="dir"><span className="badge vencido">Vencido</span></div></li>
-              <li><div><div className="titulo">Exame periódico</div><div className="sub">ASO · Fernanda Oliveira</div></div><div className="dir"><span className="badge avencer">A vencer</span></div></li>
-              <li><div><div className="titulo">Óculos de proteção incolor</div><div className="sub">CA de EPI · 10346</div></div><div className="dir"><span className="badge avencer">A vencer</span></div></li>
-            </ul>
-          </div>
+        <div className="vitrine" aria-hidden="true">
+          <img className="vitrine-tela" src="apresentacao/painel.webp" alt="" width={1600} height={1250} />
+          <img className="vitrine-celular" src="apresentacao/m-inspecao.webp" alt="" width={600} height={1298} />
         </div>
       </section>
 
+      <section className="secao dor">
+        <h2>Véspera de auditoria. Está tudo em dia?</h2>
+        <p>
+          Planilha de treinamento, pasta de ASO, ficha de EPI no papel, extintor anotado no caderno… e ninguém sabe ao certo o que já venceu. O TST na Mão junta tudo isso e mostra o que precisa da sua atenção hoje.
+        </p>
+      </section>
+
       <section className="secao" id="recursos">
-        <h2>Tudo o que o dia a dia do TST pede</h2>
-        <p>Módulos pensados a partir das NRs e das rotinas de campo: do almoxarifado de EPI à investigação de acidentes.</p>
+        <h2>Tudo o que a rotina do TST pede</h2>
+        <p>Módulos pensados a partir das NRs e do trabalho de campo, do almoxarifado de EPI à investigação de acidentes.</p>
         <div className="grid grid-4">
           {RECURSOS.map((r) => (
             <div className="card recurso" key={r.t}>
@@ -85,31 +87,43 @@ export default function Landing() {
         </div>
       </section>
 
-      <section className="secao" id="planos">
-        <h2>Planos</h2>
-        <p>Comece grátis. Os planos pagos estão em desenvolvimento — os itens com * fazem parte do roadmap.</p>
-        <div className="grid grid-3">
-          {PLANOS.map((p) => (
-            <div className={'card plano' + (p.destaque ? ' destaque' : '')} key={p.nome}>
-              {p.destaque && <span className="badge ok" style={{ alignSelf: 'flex-start' }}>Mais indicado</span>}
-              <h3>{p.nome}</h3>
-              <div className="preco">{p.preco}<small>/mês</small></div>
-              <div style={{ color: 'var(--muted)', fontSize: 14 }}>{p.desc}</div>
-              <ul>
-                {p.itens.map((i) => (
-                  <li key={i}><Check size={16} /> {i}</li>
-                ))}
-              </ul>
-              <Link to="/app" className={'btn' + (p.destaque ? ' btn-primary' : '')}>
-                {p.preco === 'R$ 0' ? 'Começar grátis' : 'Testar agora'}
-              </Link>
-            </div>
-          ))}
+      <section className="secao campo">
+        <div className="campo-texto">
+          <h2>No campo, pelo celular</h2>
+          <p>Faça a inspeção andando pela obra, fotografe a não conformidade e colha a assinatura do trabalhador direto na tela. Sem papel, sem digitar tudo de novo no escritório.</p>
+          <ul>
+            <li><ClipboardCheck size={18} /> Checklists por NR e checklists próprios</li>
+            <li><PenLine size={18} /> Assinatura na tela em fichas, DDS, APR e PT</li>
+            <li><WifiOff size={18} /> Funciona sem sinal e envia quando a internet volta</li>
+          </ul>
+        </div>
+        <div className="campo-celulares" aria-hidden="true">
+          <img src="apresentacao/m-inspecao.webp" alt="" width={600} height={1298} />
+          <img src="apresentacao/m-assinatura.webp" alt="" width={600} height={1298} />
+        </div>
+      </section>
+
+      {DESTAQUES.map((d, i) => (
+        <section className={'secao destaque' + (i % 2 ? ' invertido' : '')} key={d.titulo}>
+          <img src={d.img} alt={d.alt} width={1600} height={1250} loading="lazy" />
+          <div>
+            <h2>{d.titulo}</h2>
+            <p>{d.texto}</p>
+          </div>
+        </section>
+      ))}
+
+      <section className="secao chamada">
+        <h2>Comece agora</h2>
+        <p>Crie sua conta com e-mail ou celular e senha. Seus dados ficam salvos na nuvem e aparecem em qualquer aparelho em que você entrar.</p>
+        <div className="ctas">
+          <Link to="/criar-conta" className="btn btn-primary">Criar minha conta <ArrowRight size={16} /></Link>
+          <Link to="/entrar" className="btn">Entrar</Link>
         </div>
       </section>
 
       <footer className="land-foot">
-        Sistema TST · Projeto de Lorran Rodrigues · Os prazos e cálculos são de apoio e não substituem a análise do profissional habilitado.
+        TST na Mão · Os prazos e cálculos são de apoio e não substituem a análise do profissional habilitado.
       </footer>
     </div>
   )

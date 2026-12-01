@@ -3,7 +3,7 @@ import {
   AlertTriangle, Building2, Calculator, ClipboardCheck, FileWarning, GraduationCap, HardHat, LayoutDashboard, ListTodo, Menu,
   MessagesSquare, Moon, FlaskConical, BadgeCheck, Gauge, UserMinus, Megaphone, BarChart3, Wrench, Siren, Timer, Map as MapIcon, FileSignature, CalendarDays, FireExtinguisher, ShieldAlert, UsersRound, Download, WifiOff, Palette, Check, FileBarChart, FileCheck2, Grid3x3, PackageCheck, Sun, Settings, ShieldCheck, Stethoscope, BookOpen, Users,
 } from 'lucide-react'
-import { Link, ToastHost, useRota } from './components/ui'
+import { Link, ToastHost, navegar, useRota } from './components/ui'
 import { Pagina, PaginaDds, cfgAcoes, cfgAsos, cfgColaboradores, cfgEmpresas, cfgEntregas, cfgEpis, cfgOcorrencias, cfgTreinamentos } from './pages/cadastros'
 import Painel from './pages/Painel'
 import Inspecoes, { ExecutarInspecao } from './pages/Inspecoes'
@@ -34,11 +34,12 @@ import Calculadoras from './pages/Calculadoras'
 import Nrs from './pages/Nrs'
 import Configuracoes from './pages/Configuracoes'
 import Landing from './pages/Landing'
+import Acesso from './pages/Acesso'
 
-// Tela de apresentação (landing com recursos e planos) DESATIVADA: o sistema abre direto no painel.
-// Para reativar, troque para true — o arquivo src/pages/Landing.tsx foi mantido.
-const MOSTRAR_APRESENTACAO = false
+// Com a nuvem configurada, o sistema exige conta: quem não entrou vê a apresentação, o login e o cadastro.
+// Sem as chaves do Supabase (ex.: desenvolvimento), abre direto no painel com os dados do aparelho.
 import { db, daEmpresaAtiva, useDB } from './lib/store'
+import { nuvemConfigurada, useNuvem } from './lib/nuvem'
 import { aplicarCor } from './lib/aparencia'
 import { instalar, jaInstalado, useConviteInstalar, useOnline } from './lib/instalar'
 import { CORES } from './lib/catalogos'
@@ -190,22 +191,33 @@ export default function App() {
     setMenuAberto(false)
   }, [rota])
 
-  const emApp = rota.startsWith('/app') || !MOSTRAR_APRESENTACAO
-  const { ativo, conteudo } = emApp ? resolverPagina(rota) : { ativo: '', conteudo: null }
-  const atual = MENU.flatMap((g) => g.itens).find((i) => i.rota === ativo)
-  useTitulo(atual?.nome)
+  const nuvem = useNuvem()
+  const logado = !nuvemConfigurada || Boolean(nuvem.sessao)
+  const publica = rota === '/entrar' || rota === '/criar-conta' || !rota.startsWith('/app')
 
-  if (!emApp) return <Landing />
+  // Logado em tela pública vai para o painel; sem conta numa tela do sistema volta à apresentação
+  useEffect(() => {
+    if (!nuvem.pronto) return
+    if (logado && publica) navegar('/app')
+    else if (!logado && !publica) navegar('/')
+  }, [nuvem.pronto, logado, publica])
+
+  const { ativo, conteudo } = logado && !publica ? resolverPagina(rota) : { ativo: '', conteudo: null }
+  const atual = MENU.flatMap((g) => g.itens).find((i) => i.rota === ativo)
+  useTitulo(!logado ? (rota === '/entrar' ? 'Entrar' : rota === '/criar-conta' ? 'Criar conta' : undefined) : atual?.nome)
+
+  if (!nuvem.pronto || (logado && publica) || (!logado && !publica)) return <div className="carregando-app">Carregando...</div>
+  if (!logado) return rota === '/entrar' ? <Acesso modo="entrar" /> : rota === '/criar-conta' ? <Acesso modo="criar" /> : <Landing />
 
   return (
     <div className={'shell' + (menuAberto ? ' menu-aberto' : '')} onClick={(e) => menuAberto && e.target === e.currentTarget && setMenuAberto(false)}>
       <aside className="sidebar" aria-label="Menu principal">
-        <Link to={MOSTRAR_APRESENTACAO ? '/' : '/app'} className="brand">
+        <Link to="/app" className="brand">
           <span className="brand-logo">
             <ShieldCheck size={20} />
           </span>
           <div>
-            Sistema TST<small>Segurança do Trabalho</small>
+            TST na Mão<small>Segurança do Trabalho</small>
           </div>
         </Link>
         {MENU.map((g) => (
@@ -223,7 +235,7 @@ export default function App() {
             })}
           </nav>
         ))}
-        <div className="sidebar-foot">Dados salvos neste navegador · v1.8</div>
+        <div className="sidebar-foot">{nuvemConfigurada ? 'Dados salvos na sua conta' : 'Dados salvos neste navegador'} · v1.9</div>
       </aside>
       {menuAberto && <div onClick={() => setMenuAberto(false)} style={{ position: 'fixed', inset: 0, zIndex: 55 }} />}
       <div className="main">
@@ -272,7 +284,7 @@ export default function App() {
 
 function useTitulo(nome?: string) {
   useEffect(() => {
-    document.title = nome ? `${nome} · Sistema TST` : 'Sistema TST'
+    document.title = nome ? `${nome} · TST na Mão` : 'TST na Mão'
   }, [nome])
 }
 
@@ -350,7 +362,7 @@ function BotaoInstalar() {
   const convite = useConviteInstalar()
   if (!convite || jaInstalado()) return null
   return (
-    <button className="btn btn-sm btn-primary" onClick={() => instalar()} title="Instalar o Sistema TST como aplicativo">
+    <button className="btn btn-sm btn-primary" onClick={() => instalar()} title="Instalar o TST na Mão como aplicativo">
       <Download size={15} /> <span className="esconde-mobile">Instalar app</span>
     </button>
   )

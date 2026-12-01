@@ -104,7 +104,7 @@ export default function Configuracoes() {
               let fotos: Record<string, string> = {}
               try { fotos = await todasFotos() } catch { /* navegador sem IndexedDB */ }
               const json = JSON.stringify({ ...JSON.parse(db.exportar()), fotos })
-              baixarArquivo(`sistema-tst-backup-${hoje()}.json`, json, 'application/json')
+              baixarArquivo(`tst-na-mao-backup-${hoje()}.json`, json, 'application/json')
               toast(`Backup gerado${Object.keys(fotos).length ? ` com ${Object.keys(fotos).length} foto(s)` : ''}`)
             }}>
               <Download size={16} /> Baixar backup (.json)
@@ -139,7 +139,7 @@ function InstalarApp() {
       ) : (
         <>
           <p style={{ color: 'var(--muted)', fontSize: 14, marginTop: 0 }}>
-            Instale o Sistema TST na tela inicial do celular ou do computador. Ele abre como um aplicativo e <b>funciona sem internet</b> (útil em obra e em áreas sem sinal).
+            Instale o TST na Mão na tela inicial do celular ou do computador. Ele abre como um aplicativo e <b>funciona sem internet</b> (útil em obra e em áreas sem sinal).
           </p>
           {convite ? (
             <button className="btn btn-primary" onClick={() => instalar()}><Download size={16} /> Instalar agora</button>

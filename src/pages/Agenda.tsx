@@ -34,7 +34,7 @@ export default function Agenda() {
 
   function exportar() {
     const futuros = eventos.filter((e) => e.data >= hoje() && !e.concluido)
-    baixarArquivo(`agenda-sistema-tst-${hoje()}.ics`, gerarICS(futuros), 'text/calendar')
+    baixarArquivo(`agenda-tst-na-mao-${hoje()}.ics`, gerarICS(futuros), 'text/calendar')
   }
 
   return (

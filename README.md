@@ -1,8 +1,8 @@
-# Sistema TST
+# TST na Mão
 
 SaaS web para o dia a dia do **Técnico de Segurança do Trabalho**: EPIs, treinamentos, ASOs, inspeções, APR, acidentes, DDS e plano de ação em um só lugar, com alertas de vencimento e documentos prontos para imprimir.
 
-**Acesse online:** https://lorranbrs.github.io/sistema-tst/
+**Acesse online:** https://tstnamao.com.br
 
 > Versão de demonstração: não precisa de cadastro, já vem com dados de exemplo e salva tudo no navegador (localStorage). Use *Configurações → Baixar backup* para guardar ou levar os dados para outro computador.
 
@@ -43,7 +43,7 @@ SaaS web para o dia a dia do **Técnico de Segurança do Trabalho**: EPIs, trein
 | **Avaliações ambientais** | Medições de ruído, calor, vibração, poeiras e químicos por GHE, comparadas com o limite e o nível de ação (NR-9/NR-15), geração de ações e quadro para imprimir |
 | **Absenteísmo** | Atestados com taxa de absenteísmo por mês, motivo, setor e pessoa; alertas de encaminhamento ao INSS e de ASO de retorno |
 | **SIPAT** | Programação sugerida por dia, palestrantes e locais, lista de presença assinada na tela e relatório final |
-| **Conta e nuvem** | Login (e-mail e senha) em Configurações: os dados e as fotos ficam salvos no Supabase e aparecem em qualquer aparelho; sem conta, tudo continua funcionando só no aparelho |
+| **Apresentação e conta** | Página inicial com o que é o TST na Mão; cadastro e login com e-mail **ou** celular e senha (sem Google ou outros provedores). Os dados e as fotos ficam no Supabase e aparecem em qualquer aparelho; ao sair, são apagados do aparelho |
 | **Busca global** | Botão Buscar (ou Ctrl+K) que procura em todos os cadastros e abre o registro |
 | **Relatório mensal** | Indicadores, TF/TG do mês e do ano, ocorrências, inspeções, treinamentos, DDS, plano de ação e pendências |
 | **Configurações** | Perfil do técnico, seu logo, cor do sistema, antecedência dos alertas, tema claro/escuro, backup/importação |

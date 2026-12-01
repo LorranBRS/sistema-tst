@@ -1,4 +1,4 @@
-// Service worker do Sistema TST: guarda o app no aparelho para abrir sem internet.
+// Service worker do TST na Mão: guarda o app no aparelho para abrir sem internet.
 // Os dados já ficam no navegador (localStorage); aqui só guardamos os arquivos do app.
 const CACHE = 'sistema-tst-app-v1'
 const BASE = new URL('./', self.location).href

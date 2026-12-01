@@ -135,6 +135,11 @@ export const db = {
   restaurarDemo() {
     definir(dbDemo())
   },
+  /** Ao sair da conta: aparelho sem dados de ninguém (mantém só tema e cor). */
+  limparAparelho() {
+    const { tema, corPrimaria } = estado.config
+    definir({ ...dbVazio(), config: { ...dbVazio().config, tema, corPrimaria } }, 'nuvem')
+  },
   apagarTudo() {
     definir({ ...dbVazio(), config: { ...estado.config, empresaAtiva: '' } })
   },

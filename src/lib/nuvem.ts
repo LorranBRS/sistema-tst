@@ -6,7 +6,7 @@
 import { createClient, type Session, type SupabaseClient } from '@supabase/supabase-js'
 import { useSyncExternalStore } from 'react'
 import { db, ouvirMudancasLocais } from './store'
-import { idsDasFotos, lerFoto, restaurarFotos } from './fotos'
+import { apagarTodasFotos, idsDasFotos, lerFoto, restaurarFotos } from './fotos'
 import type { DB } from './types'
 
 const URL_NUVEM = import.meta.env.VITE_SUPABASE_URL as string | undefined
@@ -22,6 +22,8 @@ export const sb: SupabaseClient | null = nuvemConfigurada
 export type StatusNuvem = 'sem-conta' | 'sincronizando' | 'em-dia' | 'pendente' | 'offline' | 'erro'
 
 interface EstadoNuvem {
+  /** já sabemos se há sessão guardada (evita piscar a tela de apresentação) */
+  pronto: boolean
   sessao: Session | null
   status: StatusNuvem
   ultima?: string // ISO da última sincronização
@@ -30,7 +32,7 @@ interface EstadoNuvem {
 }
 
 /* ---------- estado observável ---------- */
-let estado: EstadoNuvem = { sessao: null, status: 'sem-conta' }
+let estado: EstadoNuvem = { pronto: !nuvemConfigurada, sessao: null, status: 'sem-conta' }
 const ouvintes = new Set<() => void>()
 function mudar(p: Partial<EstadoNuvem>) {
   estado = { ...estado, ...p }
@@ -51,24 +53,54 @@ function gravarMeta(m: Meta | null) {
 }
 
 /* ---------- conta ---------- */
-export async function entrar(email: string, senha: string) {
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const DOMINIO_TELEFONE = '@telefone.tstnamao.com.br'
+
+/** E-mail como está; celular brasileiro vira <55DDDNUMERO>@telefone... (mesma regra da função "cadastrar"). */
+export function identificar(entrada: string): { email: string; telefone: string | null } | null {
+  const t = entrada.trim().toLowerCase()
+  if (EMAIL.test(t)) return { email: t, telefone: null }
+  let d = t.replace(/\D/g, '')
+  if (d.length === 10 || d.length === 11) d = '55' + d
+  if (d.length < 12 || d.length > 13) return null
+  return { email: d + DOMINIO_TELEFONE, telefone: d }
+}
+
+/** Como mostrar o usuário: o celular formatado ou o e-mail. */
+export function rotuloUsuario(sessao: Session | null) {
+  const email = sessao?.user.email ?? ''
+  if (!email.endsWith(DOMINIO_TELEFONE)) return email
+  const d = email.replace(DOMINIO_TELEFONE, '').replace(/^55/, '')
+  return d.length === 11 ? `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}` : d.length === 10 ? `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}` : d
+}
+
+export const nomeDoUsuario = (sessao: Session | null) => String(sessao?.user.user_metadata?.nome ?? '')
+
+export async function entrar(identificador: string, senha: string) {
   if (!sb) throw new Error('Nuvem não configurada')
-  const { error } = await sb.auth.signInWithPassword({ email, password: senha })
+  const id = identificar(identificador)
+  if (!id) throw new Error('Informe um e-mail válido ou um celular com DDD.')
+  const { error } = await sb.auth.signInWithPassword({ email: id.email, password: senha })
   if (error) throw new Error(traduzir(error.message))
 }
 
-/** Cria a conta. Devolve true se já entrou, false se precisa confirmar o e-mail. */
-export async function criarConta(email: string, senha: string, nome: string) {
+/** Cria a conta (e-mail ou celular + senha, já liberada) e já entra. */
+export async function criarConta(identificador: string, senha: string, nome: string) {
   if (!sb) throw new Error('Nuvem não configurada')
-  const { data, error } = await sb.auth.signUp({ email, password: senha, options: { data: { nome }, emailRedirectTo: enderecoDoApp() } })
-  if (error) throw new Error(traduzir(error.message))
-  return Boolean(data.session)
-}
-
-export async function esqueciSenha(email: string) {
-  if (!sb) throw new Error('Nuvem não configurada')
-  const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: enderecoDoApp() })
-  if (error) throw new Error(traduzir(error.message))
+  if (!identificar(identificador)) throw new Error('Informe um e-mail válido ou um celular com DDD.')
+  let resp: Response
+  try {
+    resp = await fetch(`${URL_NUVEM}/functions/v1/cadastrar`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: CHAVE_NUVEM! },
+      body: JSON.stringify({ identificador, senha, nome }),
+    })
+  } catch {
+    throw new Error('Sem conexão com a internet. Para criar a conta é preciso estar online.')
+  }
+  const corpo = await resp.json().catch(() => ({}))
+  if (!resp.ok) throw new Error(corpo.erro || 'Não foi possível criar a conta.')
+  await entrar(identificador, senha)
 }
 
 export async function definirNovaSenha(senha: string) {
@@ -78,18 +110,18 @@ export async function definirNovaSenha(senha: string) {
   mudar({ recuperandoSenha: false })
 }
 
+/** Sai da conta: envia o que falta e apaga os dados deste aparelho (para a próxima pessoa não ver). */
 export async function sair() {
   if (!sb) return
-  // Envia o que falta antes de sair, se der
-  if (lerMeta()?.pendente) await enviar().catch(() => {})
-  await sb.auth.signOut()
+  if (lerMeta()?.pendente && navigator.onLine) await enviar().catch(() => {})
+  if (lerMeta()?.pendente && !confirm('Há alterações que ainda não foram para a nuvem (sem internet). Se sair agora, elas se perdem. Sair mesmo assim?')) return
+  await sb.auth.signOut({ scope: 'local' })
 }
 
-const enderecoDoApp = () => window.location.origin + window.location.pathname
 
 function traduzir(msg: string) {
   const m = msg.toLowerCase()
-  if (m.includes('invalid login')) return 'E-mail ou senha incorretos.'
+  if (m.includes('invalid login')) return 'E-mail/celular ou senha incorretos.'
   if (m.includes('email not confirmed')) return 'Confirme seu e-mail pelo link que enviamos antes de entrar.'
   if (m.includes('already registered')) return 'Já existe uma conta com este e-mail. Use "Entrar".'
   if (m.includes('password should be')) return 'A senha precisa ter pelo menos 6 caracteres.'
@@ -198,11 +230,10 @@ async function aoEntrar(sessao: Session) {
       gravarMeta({ userId, versao: remoto.versao, pendente: true, fotosEnviadas: [] })
       return enviar()
     }
-    // conta nova: leva os dados deste aparelho; se for só a demonstração, pergunta
-    if (db.semDadosProprios && db.estado.empresas.length > 0 &&
-      confirm('Este aparelho só tem os dados de DEMONSTRAÇÃO.\n\nOK = começar a conta vazia (recomendado)\nCancelar = levar a demonstração para a conta')) {
-      db.apagarTudo()
-    }
+    // conta nova: começa vazia (a demonstração não vai para a conta); dados reais deste aparelho vão junto
+    if (db.semDadosProprios) db.apagarTudo()
+    const nome = nomeDoUsuario(sessao)
+    if (nome && (!db.estado.config.tecnico || db.estado.config.tecnico.startsWith('Técnico(a) de Segurança'))) db.configurar({ tecnico: nome })
     gravarMeta({ userId, versao: 0, pendente: true, fotosEnviadas: [] })
     return enviar()
   } catch (e) {
@@ -259,7 +290,7 @@ async function baixarFotosQueFaltam() {
 export function iniciarNuvem() {
   if (!sb) return
   sb.auth.getSession().then(({ data }) => {
-    mudar({ sessao: data.session, status: data.session ? 'pendente' : 'sem-conta' })
+    mudar({ pronto: true, sessao: data.session, status: data.session ? 'pendente' : 'sem-conta' })
     if (data.session) aoEntrar(data.session)
   })
   sb.auth.onAuthStateChange((evento, sessao) => {
@@ -271,6 +302,8 @@ export function iniciarNuvem() {
       setTimeout(() => aoEntrar(sessao), 0)
     } else if (evento === 'SIGNED_OUT') {
       gravarMeta(null)
+      db.limparAparelho()
+      apagarTodasFotos().catch(() => {})
       mudar({ sessao: null, status: 'sem-conta', ultima: undefined, erro: undefined })
     } else if (sessao) {
       mudar({ sessao })

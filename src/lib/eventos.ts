@@ -93,7 +93,7 @@ export function gerarEventos(d: DB): Evento[] {
 /** Arquivo .ics (Google Agenda, Outlook, celular) com os eventos como dia inteiro. */
 export function gerarICS(eventos: Evento[]) {
   const esc = (s: string) => s.replace(/\\/g, '\\\\').replace(/[,;]/g, (m) => '\\' + m).replace(/\n/g, '\\n')
-  const linhas = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Sistema TST//PT-BR', 'CALSCALE:GREGORIAN']
+  const linhas = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//TST na Mão//PT-BR', 'CALSCALE:GREGORIAN']
   const agora = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z'
   eventos.forEach((e, i) => {
     const ini = e.data.replace(/-/g, '')
