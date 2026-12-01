@@ -211,10 +211,10 @@ export default function App() {
 
   // Logado em tela pública vai para o painel; sem conta numa tela do sistema volta à apresentação
   useEffect(() => {
-    if (!nuvem.pronto) return
+    if (!nuvem.pronto || portal) return // o portal do cliente é aberto por qualquer pessoa, com ou sem conta
     if (logado && publica) navegar('/app')
     else if (!logado && !publica) navegar('/')
-  }, [nuvem.pronto, logado, publica])
+  }, [nuvem.pronto, logado, publica, portal])
 
   const { ativo, conteudo } = logado && !publica ? resolverPagina(rota) : { ativo: '', conteudo: null }
   const atual = MENU.flatMap((g) => g.itens).find((i) => i.rota === ativo)
