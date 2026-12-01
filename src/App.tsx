@@ -28,6 +28,7 @@ import Absenteismo from './pages/Absenteismo'
 import Avaliacoes, { ImprimirAvaliacoes, avaliacoesPendentes } from './pages/Avaliacoes'
 import Sipats, { DetalheSipat } from './pages/Sipat'
 import { BuscaGlobal } from './components/Busca'
+import { IndicadorNuvem, NovaSenha } from './components/Conta'
 import FichaEpi from './pages/FichaEpi'
 import Calculadoras from './pages/Calculadoras'
 import Nrs from './pages/Nrs'
@@ -247,6 +248,7 @@ export default function App() {
           <BuscaGlobal paginas={PAGINAS} />
           <span className="spacer" />
           <AvisoOffline />
+          <IndicadorNuvem />
           <BotaoInstalar />
           <BotaoCor />
           <BotaoTema />
@@ -263,6 +265,7 @@ export default function App() {
         <main className="content">{conteudo}</main>
       </div>
       <ToastHost />
+      <NovaSenha />
     </div>
   )
 }

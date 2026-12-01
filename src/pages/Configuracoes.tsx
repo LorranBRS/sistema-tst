@@ -8,6 +8,7 @@ import { CORES } from '../lib/catalogos'
 import { db, useDB } from '../lib/store'
 import { baixarArquivo, hoje } from '../lib/utils'
 import { restaurarFotos, todasFotos } from '../lib/fotos'
+import { CartaoConta } from '../components/Conta'
 
 export default function Configuracoes() {
   const d = useDB()
@@ -90,6 +91,7 @@ export default function Configuracoes() {
         </div>
 
         <div style={{ display: 'grid', gap: 16, alignContent: 'start' }}>
+        <CartaoConta />
         <InstalarApp />
         <div className="card card-pad">
           <h3 style={{ fontSize: 15, marginBottom: 6 }}>Seus dados</h3>

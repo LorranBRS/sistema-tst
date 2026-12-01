@@ -51,15 +51,30 @@ export async function apagarFoto(id: string) {
   await operar('readwrite', (s) => s.delete(id))
 }
 
+const EVENTO_FOTOS = 'sistema-tst:fotos'
+
 export function useFoto(id: string) {
   const [src, setSrc] = useState(cache.get(id) ?? '')
   useEffect(() => {
     let vivo = true
-    if (!cache.has(id)) lerFoto(id).then((d) => vivo && setSrc(d)).catch(() => {})
-    else setSrc(cache.get(id)!)
-    return () => { vivo = false }
+    const carregar = () => {
+      if (!cache.has(id)) lerFoto(id).then((d) => vivo && setSrc(d)).catch(() => {})
+      else setSrc(cache.get(id)!)
+    }
+    carregar()
+    // fotos baixadas da nuvem depois que a tela abriu
+    window.addEventListener(EVENTO_FOTOS, carregar)
+    return () => { vivo = false; window.removeEventListener(EVENTO_FOTOS, carregar) }
   }, [id])
   return src
+}
+
+/** Ids de todas as fotos citadas nos registros (inspeções e ocorrências). */
+export function idsDasFotos(d: { inspecoes: { itens: { fotos?: string[] }[] }[]; ocorrencias: { fotos?: string[] }[] }) {
+  const ids = new Set<string>()
+  for (const i of d.inspecoes) for (const it of i.itens) for (const f of it.fotos ?? []) ids.add(f)
+  for (const o of d.ocorrencias) for (const f of o.fotos ?? []) ids.add(f)
+  return [...ids]
 }
 
 /** Todas as fotos (para o backup). */
@@ -81,4 +96,5 @@ export async function restaurarFotos(fotos: Record<string, string>) {
     await operar('readwrite', (s) => s.put(dados, id))
     cache.set(id, dados)
   }
+  window.dispatchEvent(new Event(EVENTO_FOTOS))
 }

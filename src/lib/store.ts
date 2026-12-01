@@ -61,10 +61,24 @@ function salvar() {
   }
 }
 
-function definir(novo: DB) {
+/** Quem quer saber das mudanças feitas neste aparelho (a sincronização com a nuvem). */
+const aoMudarLocal = new Set<() => void>()
+export function ouvirMudancasLocais(f: () => void) {
+  aoMudarLocal.add(f)
+  return () => aoMudarLocal.delete(f)
+}
+
+function definir(novo: DB, origem: 'local' | 'nuvem' = 'local') {
   estado = novo
   salvar()
   ouvintes.forEach((f) => f())
+  if (origem === 'local') aoMudarLocal.forEach((f) => f())
+}
+
+/** Completa um documento vindo do backup ou da nuvem com as coleções novas. */
+function normalizar(dados: Partial<DB>): DB {
+  const base = dbVazio()
+  return { ...base, ...dados, config: { ...base.config, ...(dados.config || {}) } } as DB
 }
 
 function assinar(f: () => void) {
@@ -106,8 +120,17 @@ export const db = {
     const obj = JSON.parse(json)
     const dados = obj?.dados ?? obj
     if (!dados || !Array.isArray(dados.colaboradores)) throw new Error('Arquivo de backup inválido')
-    const base = dbVazio()
-    definir({ ...base, ...dados, config: { ...base.config, ...(dados.config || {}) } })
+    definir(normalizar(dados))
+  },
+  /** Troca os dados deste aparelho pelos da nuvem (não dispara novo envio). */
+  substituirPelaNuvem(dados: Partial<DB>) {
+    definir(normalizar(dados), 'nuvem')
+  },
+  /** Neste aparelho só há a demonstração ou nada (nenhum dado do usuário ainda)? */
+  get semDadosProprios() {
+    const soDemo = estado.empresas.length > 0 && estado.empresas.every((e) => e.id === 'e1' || e.id === 'e2')
+    const vazio = estado.empresas.length === 0 && estado.colaboradores.length === 0
+    return soDemo || vazio
   },
   restaurarDemo() {
     definir(dbDemo())

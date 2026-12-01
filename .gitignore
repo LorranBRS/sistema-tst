@@ -26,3 +26,10 @@ dist-ssr
 # Local
 Memoria/
 .claude/
+video/
+video-narrado/
+
+# Variáveis locais (Supabase)
+.env.local
+.env.*.local
+*.mp4
