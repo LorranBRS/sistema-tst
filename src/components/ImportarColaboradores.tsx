@@ -4,6 +4,7 @@ import { Download, FileUp, Upload } from 'lucide-react'
 import { Campo, Modal, toast } from './ui'
 import { db, useDB } from '../lib/store'
 import type { Colaborador } from '../lib/types'
+import { limiteAtingido, usePlano } from '../lib/plano'
 import { baixarArquivo, gerarCSV, normalizar } from '../lib/utils'
 
 /** Lê CSV com aspas, detectando o separador (; , ou tab). */
@@ -79,6 +80,7 @@ export function BotaoImportarColaboradores() {
 
 function ImportarModal({ onClose }: { onClose: () => void }) {
   const d = useDB()
+  const plano = usePlano()
   const arquivo = useRef<HTMLInputElement>(null)
   const [empresaPadrao, setEmpresaPadrao] = useState(d.config.empresaAtiva || d.empresas[0]?.id || '')
   const [linhas, setLinhas] = useState<Linha[] | null>(null)
@@ -143,6 +145,8 @@ function ImportarModal({ onClose }: { onClose: () => void }) {
   const novos = finais.filter((l) => !l._dup)
 
   function importar() {
+    const limite = limiteAtingido(plano, d, 'colaboradores', novos.length)
+    if (limite) return setErro(limite)
     if (!empresaPadrao && finais.some((l) => !l.empresaId)) return setErro('Escolha a empresa para os colaboradores sem empresa na planilha.')
     for (const { _empresaTexto, _dup, ...c } of novos) db.adicionar('colaboradores', c)
     toast(`${novos.length} colaborador(es) importado(s)`)

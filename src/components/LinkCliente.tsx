@@ -1,13 +1,22 @@
 // Botão "Link do cliente" em Empresas: cria, copia ou desativa o link do portal (só leitura) daquela empresa.
 import { useEffect, useState } from 'react'
 import { ExternalLink, Link2, Trash2 } from 'lucide-react'
-import { Modal, toast } from './ui'
+import { Modal, navegar, toast } from './ui'
+import { usePlano } from '../lib/plano'
+import { SeloPro } from './Pro'
 import { apagarPortal, criarPortal, linkDoPortal, listarPortais, nuvemConfigurada, useNuvem, type Portal } from '../lib/nuvem'
 
 export function BotaoLinkCliente({ empresaId, nome }: { empresaId: string; nome: string }) {
   const n = useNuvem()
   const [aberto, setAberto] = useState(false)
+  const plano = usePlano()
   if (!nuvemConfigurada || !n.sessao) return null
+  if (!plano.pro)
+    return (
+      <button className="btn btn-sm" onClick={() => confirm('O link do cliente é do plano Pro: o cliente acompanha as pendências da empresa sem precisar de login.\n\nVer o plano Pro?') && navegar('/app/plano')} title="Recurso do plano Pro">
+        <Link2 size={14} /> Link do cliente <SeloPro />
+      </button>
+    )
   return (
     <>
       <button className="btn btn-sm" onClick={() => setAberto(true)} title="Link só de leitura para o cliente acompanhar as pendências">

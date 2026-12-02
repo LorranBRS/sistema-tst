@@ -8,22 +8,35 @@ import {
   linkDoConvite, quandoGerouCodigo, removerDaEquipe, renomearEquipe, sairDaEquipe, suportaLembretes, testarLembrete, trocarSenha, useNuvem,
 } from '../lib/nuvem'
 import { fmtData } from '../lib/utils'
+import { usePlano } from '../lib/plano'
+import { SoNoPro } from '../components/Pro'
 
 async function copiar(texto: string, aviso: string) {
   try { await navigator.clipboard.writeText(texto); toast(aviso) } catch { prompt('Copie:', texto) }
 }
 
 export default function ContaEquipe() {
+  const plano = usePlano()
+  const n = useNuvem()
+  const temEquipe = (n.espaco?.membros.length ?? 0) > 1
   return (
     <>
       <PageHead titulo="Conta e equipe" sub="Sua conta, a recuperação de acesso, a equipe que trabalha nos mesmos dados e os lembretes no celular." />
       <div className="grid grid-2" style={{ alignItems: 'start' }}>
         <div style={{ display: 'grid', gap: 16 }}>
           <CartaoConta />
-          <CartaoEquipe />
+          {plano.pro || temEquipe ? <CartaoEquipe /> : (
+            <SoNoPro titulo="Equipe" icone={<UsersRound size={17} />}>
+              Convide outros técnicos para trabalhar nos mesmos dados, cada um com seu login. As edições feitas ao mesmo tempo são juntadas automaticamente.
+            </SoNoPro>
+          )}
         </div>
         <div style={{ display: 'grid', gap: 16 }}>
-          <CartaoLembretes />
+          {plano.pro ? <CartaoLembretes /> : (
+            <SoNoPro titulo="Lembretes no celular" icone={<Bell size={17} />}>
+              Toda segunda às 8h, uma notificação no celular com os treinamentos, ASOs, CAs e ações que vencem na semana.
+            </SoNoPro>
+          )}
           <CartaoRecuperacao />
           <CartaoSenha />
         </div>

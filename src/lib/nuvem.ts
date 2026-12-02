@@ -36,6 +36,20 @@ interface EstadoNuvem {
   recuperandoSenha?: boolean
   /** é administrador do TST na Mão (painel do administrador) */
   admin?: boolean
+  /** plano do espaço (grátis, teste de 14 dias ou Pro) */
+  plano?: PlanoNuvem
+}
+
+export interface PlanoNuvem {
+  tipo: 'pro' | 'teste' | 'gratis'
+  /** fim do teste ou do período pago */
+  ate?: string | null
+  status?: string
+  ciclo?: 'mensal' | 'anual'
+  cancelar_no_fim?: boolean
+  assinante?: boolean
+  cortesia?: boolean
+  tem_cliente?: boolean
 }
 
 /* ---------- estado observável ---------- */
@@ -169,6 +183,9 @@ function traduzir(msg: string) {
   if (m.includes('password should be')) return 'A senha precisa ter pelo menos 6 caracteres.'
   if (m.includes('same password') || m.includes('different from the old')) return 'A nova senha precisa ser diferente da atual.'
   if (m.includes('rate limit') || m.includes('security purposes') || m.includes('too many')) return 'Muitas tentativas seguidas. Aguarde um pouco e tente de novo.'
+  if (m.includes('limite do plano gratuito')) return 'O plano Grátis permite 1 empresa e 30 colaboradores. Assine o Pro para continuar cadastrando.'
+  if (m.includes('recurso do plano pro')) return 'Este recurso é do plano Pro.'
+  if (m.includes('row-level security') && m.includes('portais')) return 'O link do cliente é do plano Pro.'
   if (m.includes('failed to fetch') || m.includes('network')) return 'Sem conexão com a nuvem. Verifique a internet.'
   return msg
 }
@@ -186,6 +203,30 @@ export async function carregarEquipe() {
   const lista = (membros ?? []) as Membro[]
   const eu = lista.find((m) => m.user_id === estado.sessao!.user.id)
   mudar({ espaco: { ...esp, papel: eu?.papel ?? 'tecnico', membros: lista } as Espaco })
+  carregarPlano().catch(() => {})
+}
+
+/* ---------- plano e assinatura (Stripe) ---------- */
+export async function carregarPlano() {
+  if (!sb || !estado.sessao) return
+  const { data, error } = await sb.rpc('meu_plano')
+  if (!error && data) mudar({ plano: data as PlanoNuvem })
+}
+/** Abre a página de pagamento da Stripe (assinatura mensal ou anual). */
+export async function assinar(ciclo: 'mensal' | 'anual') {
+  const r = await chamarFuncao('assinatura', { acao: 'checkout', ciclo })
+  location.assign(r.url)
+}
+/** Abre o portal da Stripe (trocar cartão, ver faturas, cancelar). */
+export async function gerenciarAssinatura() {
+  const r = await chamarFuncao('assinatura', { acao: 'gerenciar' })
+  location.assign(r.url)
+}
+/** Relê a assinatura na Stripe (ao voltar do pagamento) e atualiza o plano. */
+export async function conferirAssinatura() {
+  const r = await chamarFuncao('assinatura', { acao: 'sincronizar' })
+  if (r.plano) mudar({ plano: r.plano as PlanoNuvem })
+  return r.plano as PlanoNuvem | undefined
 }
 
 async function rpc(nome: string, args?: Record<string, unknown>) {
@@ -532,7 +573,7 @@ export function iniciarNuvem() {
       try { localStorage.removeItem('sistema-tst:perfil-enviado') } catch { /* */ }
       db.limparAparelho()
       apagarTodasFotos().catch(() => {})
-      mudar({ sessao: null, status: 'sem-conta', ultima: undefined, erro: undefined, espaco: null, admin: false })
+      mudar({ sessao: null, status: 'sem-conta', ultima: undefined, erro: undefined, espaco: null, admin: false, plano: undefined })
     } else if (sessao) {
       mudar({ sessao })
     }

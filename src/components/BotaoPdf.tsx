@@ -1,13 +1,19 @@
 // Botão "PDF": gera o PDF do documento da tela e, no celular, abre o compartilhar (WhatsApp, e-mail, Drive...).
 import { useState } from 'react'
 import { FileDown, Loader2, Share2 } from 'lucide-react'
-import { toast } from './ui'
+import { navegar, toast } from './ui'
+import { usePlano } from '../lib/plano'
 
 const noCelular = () => typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches
 
 export function BotaoPdf({ alvo = '.doc', nome, primario = false }: { alvo?: string; nome?: string; primario?: boolean }) {
   const [gerando, setGerando] = useState(false)
+  const plano = usePlano()
   async function gerar() {
+    if (!plano.pro) {
+      if (confirm('O PDF e o envio pelo WhatsApp são do plano Pro. Você ainda pode usar o botão Imprimir.\n\nVer o plano Pro?')) navegar('/app/plano')
+      return
+    }
     const el = (document.querySelector(`.content ${alvo}`) ?? document.querySelector(alvo)) as HTMLElement | null
     if (!el) return alert('Não encontrei o documento desta tela.')
     setGerando(true)

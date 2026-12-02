@@ -624,3 +624,34 @@ a.stat:hover { text-decoration: none; border-color: var(--primary); }
 .modo-pdf .card { box-shadow: none; }
 .girando { animation: girar 1s linear infinite; }
 @keyframes girar { to { transform: rotate(360deg); } }
+
+/* ---------- plano Grátis x Pro ---------- */
+.selo-pro { margin-left: auto; display: inline-flex; align-items: center; gap: 3px; font-size: 9.5px; font-weight: 700; letter-spacing: .04em; padding: 2px 6px; border-radius: 999px; background: var(--warn-soft); color: var(--warn); line-height: 1.3; }
+.btn .selo-pro, .titulo-cartao .selo-pro { margin-left: 6px; }
+.etiqueta-plano { text-decoration: none; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.tela-pro { max-width: 560px; margin: 32px auto; text-align: center; display: grid; justify-items: center; gap: 10px; padding: 32px 28px; }
+.tela-pro h2 { font-size: 20px; margin: 4px 0 0; }
+.tela-pro p { margin: 0; color: var(--muted); line-height: 1.55; }
+.tela-pro .tela-pro-preco { color: var(--text); }
+.tela-pro-icone { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--primary-soft); color: var(--primary); }
+.plano-situacao { margin-bottom: 16px; }
+.plano-situacao.plano-ativo { border-color: var(--primary); }
+.plano-linha { margin: 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 15px; }
+.planos-precos { margin-bottom: 0; }
+.preco-card { display: grid; gap: 8px; align-content: start; }
+.preco-card .nota { margin: 0; }
+.preco-card .btn { justify-self: start; }
+.preco-nome { font-weight: 600; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.preco-valor { font-size: 30px; font-weight: 800; letter-spacing: -.02em; }
+.preco-valor small { font-size: 14px; font-weight: 500; color: var(--muted); margin-left: 2px; }
+.preco-destaque { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary) inset, var(--shadow); }
+.tabela-planos td:not(:first-child), .tabela-planos th:not(:first-child) { text-align: center; width: 110px; }
+.ok-icone { color: var(--ok); vertical-align: middle; }
+.nao-icone { color: var(--muted); opacity: .6; vertical-align: middle; }
+.planos-lp { max-width: 860px; margin: 0 auto; }
+.plano-lp { display: grid; gap: 10px; align-content: start; }
+.plano-lp ul { list-style: none; padding: 0; margin: 6px 0 8px; display: grid; gap: 8px; }
+.plano-lp li { display: flex; gap: 8px; align-items: flex-start; font-size: 14.5px; }
+.plano-lp li svg { color: var(--ok); flex-shrink: 0; margin-top: 2px; }
+.plano-lp .btn { justify-self: start; }
+@media (max-width: 480px) { .etiqueta-plano { display: none; } }

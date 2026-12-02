@@ -104,6 +104,8 @@ Deno.serve(async (req) => {
     for (const i of inscricoes ?? []) porEspaco.set(i.espaco_id, [...(porEspaco.get(i.espaco_id) ?? []), i])
     let total = 0
     for (const [espacoId, lista] of porEspaco) {
+      // lembretes são do plano Pro (ou do teste de 14 dias)
+      if (!(await admin.rpc('plano_pago', { p_espaco: espacoId })).data) continue
       const { data: esp } = await admin.from('espacos').select('dados').eq('id', espacoId).single()
       const texto = resumoDaSemana(esp?.dados ?? {})
       if (texto) total += await enviar(admin, lista, 'TST na Mão · sua semana', texto)
@@ -117,6 +119,7 @@ Deno.serve(async (req) => {
     if (!u?.user) return resposta(401, { erro: 'Entre na conta para testar.' })
     const { data: inscricoes } = await admin.from('inscricoes_push').select('endpoint, chaves, espaco_id').eq('user_id', u.user.id)
     if (!inscricoes?.length) return resposta(400, { erro: 'Este aparelho ainda não ativou os lembretes.' })
+    if (!(await admin.rpc('plano_pago', { p_espaco: inscricoes[0].espaco_id })).data) return resposta(402, { erro: 'Os lembretes são do plano Pro.' })
     const { data: esp } = await admin.from('espacos').select('dados').eq('id', inscricoes[0].espaco_id).single()
     const texto = resumoDaSemana(esp?.dados ?? {}) ?? 'Nada vencendo nesta semana. Tudo em dia!'
     const n = await enviar(admin, inscricoes, 'TST na Mão · teste de lembrete', texto)

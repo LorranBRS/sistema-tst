@@ -5,9 +5,10 @@ import { Download, Pencil, Plus, Search, Trash2 } from 'lucide-react'
 import type { ColKey, DB } from '../lib/types'
 import { db, daEmpresaAtiva, useDB } from '../lib/store'
 import { baixarArquivo, gerarCSV, hoje, normalizar } from '../lib/utils'
-import { Campo, CampoLogo, Modal, PageHead, Vazio, toast } from './ui'
+import { Campo, CampoLogo, Modal, PageHead, Vazio, navegar, toast } from './ui'
 import { Fotos } from './Fotos'
 import { EVENTO_BUSCA, buscaPendente } from './Busca'
+import { limiteAtingido, usePlano } from '../lib/plano'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type Reg = { id: string; [k: string]: any }
@@ -79,6 +80,7 @@ export function CrudPage({ cfg }: { cfg: CrudConfig }) {
     return () => window.removeEventListener(EVENTO_BUSCA, f)
   }, [])
   const [editando, setEditando] = useState<Reg | null>(null)
+  const plano = usePlano()
 
   const todos = d[cfg.colecao] as unknown as Reg[]
   const lista = useMemo(() => {
@@ -92,6 +94,11 @@ export function CrudPage({ cfg }: { cfg: CrudConfig }) {
   }, [d, todos, busca, filtro, cfg])
 
   function novo() {
+    const limite = limiteAtingido(plano, d, cfg.colecao)
+    if (limite) {
+      if (confirm(limite + '\n\nVer o plano Pro?')) navegar('/app/plano')
+      return
+    }
     const base: Reg = { id: '' }
     for (const c of cfg.campos) base[c.nome] = c.tipo === 'number' ? 0 : c.tipo === 'fotos' || c.tipo === 'multi' ? [] : c.tipo === 'date' && c.nome === 'data' ? hoje() : ''
     if (cfg.escopo === 'empresa' && d.config.empresaAtiva) base.empresaId = d.config.empresaAtiva

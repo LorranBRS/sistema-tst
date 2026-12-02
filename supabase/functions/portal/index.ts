@@ -32,6 +32,7 @@ Deno.serve(async (req) => {
   const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } })
   const { data: portal } = await admin.from('portais').select('espaco_id, empresa_id').eq('token', token).maybeSingle()
   if (!portal) return resposta(404, { erro: 'Este link foi desativado ou não existe.' })
+  if (!(await admin.rpc('plano_pago', { p_espaco: portal.espaco_id })).data) return resposta(404, { erro: 'Este link está pausado. Peça ao seu técnico de segurança para reativá-lo.' })
   const { data: esp } = await admin.from('espacos').select('dados, atualizado_em').eq('id', portal.espaco_id).single()
   const { data: dono } = await admin.from('membros').select('nome, perfil').eq('espaco_id', portal.espaco_id).eq('papel', 'dono').maybeSingle()
   const d: R = esp?.dados ?? {}

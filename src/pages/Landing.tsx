@@ -1,8 +1,9 @@
 // Tela de apresentação do TST na Mão (aberta para quem ainda não entrou na conta).
 import {
-  AlertTriangle, ArrowRight, BarChart3, ClipboardCheck, FileText, FireExtinguisher, FlaskConical, GraduationCap, HardHat, PenLine, ShieldAlert, Smartphone, Stethoscope, UsersRound, WifiOff,
+  AlertTriangle, ArrowRight, Check, Crown, BarChart3, ClipboardCheck, FileText, FireExtinguisher, FlaskConical, GraduationCap, HardHat, PenLine, ShieldAlert, Smartphone, Stethoscope, UsersRound, WifiOff,
 } from 'lucide-react'
 import { Link } from '../components/ui'
+import { DIAS_TESTE, LIMITES, PRECO, reais } from '../lib/plano'
 
 const RECURSOS = [
   { ico: <AlertTriangle size={20} />, t: 'Painel de vencimentos', p: 'Treinamentos, ASOs, CAs de EPI, extintores e equipamentos vencidos ou perto de vencer, numa tela só.' },
@@ -112,6 +113,37 @@ export default function Landing() {
           </div>
         </section>
       ))}
+
+      <section className="secao" id="planos">
+        <h2>Planos</h2>
+        <p>Comece de graça. Toda conta nova tem {DIAS_TESTE} dias do Pro para testar tudo, sem cartão.</p>
+        <div className="grid grid-2 planos-lp">
+          <div className="card card-pad plano-lp">
+            <div className="preco-nome">Grátis</div>
+            <div className="preco-valor">R$ 0<small>para sempre</small></div>
+            <ul>
+              <li><Check size={16} /> Painel e alertas de vencimento</li>
+              <li><Check size={16} /> EPIs, ficha de EPI, treinamentos e ASOs</li>
+              <li><Check size={16} /> Inspeções, APR, DDS, ocorrências e plano de ação</li>
+              <li><Check size={16} /> {LIMITES.empresas} empresa e até {LIMITES.colaboradores} colaboradores</li>
+            </ul>
+            <Link to="/criar-conta" className="btn">Criar conta grátis</Link>
+          </div>
+          <div className="card card-pad plano-lp preco-destaque">
+            <div className="preco-nome"><Crown size={16} /> Pro</div>
+            <div className="preco-valor">{reais(PRECO.mensal)}<small>/mês</small></div>
+            <p className="nota" style={{ margin: 0 }}>ou {reais(PRECO.anual)} por ano ({reais(PRECO.anual / 12)}/mês)</p>
+            <ul>
+              <li><Check size={16} /> Tudo do Grátis, sem limite de empresas e colaboradores</li>
+              <li><Check size={16} /> PGR, mapa de riscos, PT, OS, CIPA, SIPAT, brigada e terceiros</li>
+              <li><Check size={16} /> Indicadores, relatório mensal e absenteísmo</li>
+              <li><Check size={16} /> PDF e envio pelo WhatsApp</li>
+              <li><Check size={16} /> Equipe, link do cliente e lembretes no celular</li>
+            </ul>
+            <Link to="/criar-conta" className="btn btn-primary">Testar {DIAS_TESTE} dias grátis <ArrowRight size={16} /></Link>
+          </div>
+        </div>
+      </section>
 
       <section className="secao chamada">
         <h2>Comece agora</h2>

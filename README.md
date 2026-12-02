@@ -51,6 +51,7 @@ SaaS web para o dia a dia do **Técnico de Segurança do Trabalho**: EPIs, trein
 | **Histórico de alterações** | Quem criou, alterou ou apagou cada registro e quando (campos alterados), com filtro por pessoa e tipo; não pode ser editado nem apagado |
 | **PDF e compartilhar** | Botão em todos os documentos (ficha de EPI, APR, PT, OS, relatórios, inspeções...): gera PDF A4 no aparelho e, no celular, abre o compartilhar (WhatsApp, e-mail) |
 | **Painel do administrador** | Só para administradores: contas, contas ativas, equipes, uso, gráficos de cadastros e alterações, e bloqueio de contas (sem ver o conteúdo dos dados) |
+| **Plano Grátis e Pro** | Grátis para sempre (módulos do dia a dia, 1 empresa, até 30 colaboradores) e Pro por R$ 39,90/mês ou R$ 399/ano (tudo liberado, sem limites, equipe, link do cliente, lembretes e PDF). Conta nova tem 14 dias de Pro. Pagamento pela Stripe (checkout e portal de cobrança); o banco também confere os limites |
 | **Busca global** | Botão Buscar (ou Ctrl+K) que procura em todos os cadastros e abre o registro |
 | **Relatório mensal** | Indicadores, TF/TG do mês e do ano, ocorrências, inspeções, treinamentos, DDS, plano de ação e pendências |
 | **Configurações** | Perfil do técnico, seu logo, cor do sistema, antecedência dos alertas, tema claro/escuro, backup/importação |
@@ -63,7 +64,7 @@ Todas as listas têm busca, filtros e **exportação CSV** (abre direto no Excel
 
 ## Apresentação, conta e nuvem
 
-Quem não está logado vê a apresentação (`src/pages/Landing.tsx`), o login e o cadastro. A nuvem é o Supabase (projeto `tst-na-mao`): migrações em `supabase/migrations/` e funções em `supabase/functions/` (`cadastrar`, `recuperar`, `portal`, `lembretes`). Sem as variáveis `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` o app abre direto no painel, com os dados só no navegador.
+Quem não está logado vê a apresentação (`src/pages/Landing.tsx`), o login e o cadastro. A nuvem é o Supabase (projeto `tst-na-mao`): migrações em `supabase/migrations/` e funções em `supabase/functions/` (`cadastrar`, `recuperar`, `portal`, `lembretes`, `assinatura`). A assinatura precisa do segredo `STRIPE_SECRET_KEY` nas Edge Functions; produto, preços, webhook e portal de cobrança são criados pela função na primeira assinatura. Sem as variáveis `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` o app abre direto no painel, com os dados só no navegador.
 
 ## Tecnologia
 

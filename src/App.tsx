@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import {
   AlertTriangle, Building2, Calculator, ClipboardCheck, FileWarning, GraduationCap, HardHat, LayoutDashboard, ListTodo, Menu,
-  MessagesSquare, Moon, FlaskConical, BadgeCheck, UserCog, History, ShieldEllipsis, Gauge, UserMinus, Megaphone, BarChart3, Wrench, Siren, Timer, Map as MapIcon, FileSignature, CalendarDays, FireExtinguisher, ShieldAlert, UsersRound, Download, WifiOff, Palette, Check, FileBarChart, FileCheck2, Grid3x3, PackageCheck, Sun, Settings, ShieldCheck, Stethoscope, BookOpen, Users,
+  MessagesSquare, Moon, Crown, FlaskConical, BadgeCheck, UserCog, History, ShieldEllipsis, Gauge, UserMinus, Megaphone, BarChart3, Wrench, Siren, Timer, Map as MapIcon, FileSignature, CalendarDays, FireExtinguisher, ShieldAlert, UsersRound, Download, WifiOff, Palette, Check, FileBarChart, FileCheck2, Grid3x3, PackageCheck, Sun, Settings, ShieldCheck, Stethoscope, BookOpen, Users,
 } from 'lucide-react'
 import { Link, ToastHost, navegar, useRota } from './components/ui'
 import { Pagina, PaginaDds, cfgAcoes, cfgAsos, cfgColaboradores, cfgEmpresas, cfgEntregas, cfgEpis, cfgOcorrencias, cfgTreinamentos } from './pages/cadastros'
@@ -41,6 +41,9 @@ import Portal from './pages/Portal'
 import ContaEquipe, { ModalCodigoRecuperacao } from './pages/ContaEquipe'
 import Historico from './pages/Historico'
 import Admin from './pages/Admin'
+import Plano from './pages/Plano'
+import { EtiquetaPlano, SeloPro, TelaPro } from './components/Pro'
+import { ROTAS_PRO, usePlano } from './lib/plano'
 
 // Com a nuvem configurada, o sistema exige conta: quem não entrou vê a apresentação, o login e o cadastro.
 // Sem as chaves do Supabase (ex.: desenvolvimento), abre direto no painel com os dados do aparelho.
@@ -140,6 +143,7 @@ const MENU: { grupo: string; itens: ItemMenu[] }[] = [
       ...(nuvemConfigurada ? [
         { rota: '/app/conta', nome: 'Conta e equipe', icone: <UserCog size={18} />, pagina: () => <ContaEquipe /> },
         { rota: '/app/historico', nome: 'Histórico', icone: <History size={18} />, pagina: () => <Historico /> },
+        { rota: '/app/plano', nome: 'Plano e assinatura', icone: <Crown size={18} />, pagina: () => <Plano /> },
       ] : []),
       { rota: '/app/admin', nome: 'Administrador', icone: <ShieldEllipsis size={18} />, pagina: () => <Admin />, soAdmin: true },
       { rota: '/app/configuracoes', nome: 'Configurações', icone: <Settings size={18} />, pagina: () => <Configuracoes /> },
@@ -164,6 +168,7 @@ function contarVencidosUltimos(d: DB, col: 'treinamentos' | 'asos') {
 
 function resolverPagina(rota: string): { ativo: string; conteudo: ReactNode } {
   const partes = rota.split('/').filter(Boolean) // ['app', 'inspecoes', 'id']
+  if (partes[1] === 'plano' && partes[2]) return { ativo: '/app/plano', conteudo: <Plano retorno={partes[2]} /> }
   if (partes[1] === 'inspecoes' && partes[2]) return { ativo: '/app/inspecoes', conteudo: <ExecutarInspecao id={partes[2]} /> }
   if (partes[1] === 'apr' && partes[2]) return { ativo: '/app/apr', conteudo: <EditarApr id={partes[2]} /> }
   if (partes[1] === 'sipat' && partes[2]) return { ativo: '/app/sipat', conteudo: <DetalheSipat id={partes[2]} /> }
@@ -224,7 +229,12 @@ export default function App() {
     else if (!logado && !publica) navegar('/')
   }, [nuvem.pronto, logado, publica, portal])
 
-  const { ativo, conteudo } = logado && !publica ? resolverPagina(rota) : { ativo: '', conteudo: null }
+  const plano = usePlano()
+  const resolvida = logado && !publica ? resolverPagina(rota) : { ativo: '', conteudo: null }
+  const { ativo } = resolvida
+  // telas do Pro numa conta Grátis: mostra o convite para assinar no lugar
+  const bloqueio = plano.pro ? undefined : rota.startsWith('/app/investigacao') ? ROTAS_PRO['/app/investigacao'] : ROTAS_PRO[ativo]
+  const conteudo = bloqueio ? <TelaPro recurso={bloqueio} /> : resolvida.conteudo
   const atual = MENU.flatMap((g) => g.itens).find((i) => i.rota === ativo)
   useTitulo(portal ? 'Portal do cliente' : !logado ? (rota === '/entrar' ? 'Entrar' : rota === '/criar-conta' ? 'Criar conta' : rota === '/recuperar' ? 'Esqueci a senha' : undefined) : atual?.nome)
 
@@ -253,13 +263,13 @@ export default function App() {
                 <Link key={i.rota} to={i.rota} className={'nav-link' + (ativo === i.rota ? ' ativo' : '')}>
                   {i.icone}
                   {i.nome}
-                  {n > 0 && <span className="nav-count" title="Itens vencidos ou atrasados">{n}</span>}
+                  {!plano.pro && ROTAS_PRO[i.rota] ? <SeloPro /> : n > 0 && <span className="nav-count" title="Itens vencidos ou atrasados">{n}</span>}
                 </Link>
               )
             })}
           </nav>
         ))}
-        <div className="sidebar-foot">{nuvemConfigurada ? 'Dados salvos na sua conta' : 'Dados salvos neste navegador'} · v2.1</div>
+        <div className="sidebar-foot">{nuvemConfigurada ? 'Dados salvos na sua conta' : 'Dados salvos neste navegador'} · v2.2</div>
       </aside>
       {menuAberto && <div onClick={() => setMenuAberto(false)} style={{ position: 'fixed', inset: 0, zIndex: 55 }} />}
       <div className="main">
@@ -283,6 +293,7 @@ export default function App() {
           </select>
           <BuscaGlobal paginas={PAGINAS} />
           <span className="spacer" />
+          <EtiquetaPlano />
           <AvisoOffline />
           <IndicadorNuvem />
           <BotaoInstalar />
